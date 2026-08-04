@@ -1,4 +1,3 @@
-
 from metadata_extractor.interfaces import LanguageExtractor
 from metadata_extractor.models import ClassMetadata, FileMetadata, FunctionMetadata
 from parser_core.models import AiekpAstNode

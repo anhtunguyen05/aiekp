@@ -50,8 +50,9 @@ class User(Base):
     email: str  # unique
     hashed_password: str
     tenant_id: UUID
-    role: str   # "admin" | "member"
+    role: str  # "admin" | "member"
     created_at: datetime
+
 
 class Tenant(Base):
     id: UUID
@@ -117,9 +118,9 @@ async def lifespan(app: FastAPI):
     init_auth_db()
 
     # 2. Verify external connections [NEW]
-    await verify_neo4j_connection()    # Raises if Neo4j is unreachable
-    await verify_qdrant_connection()   # Raises if Qdrant is unreachable
-    await verify_postgres_connection() # Raises if Postgres is unreachable
+    await verify_neo4j_connection()  # Raises if Neo4j is unreachable
+    await verify_qdrant_connection()  # Raises if Qdrant is unreachable
+    await verify_postgres_connection()  # Raises if Postgres is unreachable
 
     # 3. Ready to serve
     await init_dependencies()
@@ -208,6 +209,7 @@ jobs:
 **Logging**: Add `structlog` for JSON-formatted log output:
 ```python
 import structlog
+
 logger = structlog.get_logger()
 
 # Replace all print(...) calls:

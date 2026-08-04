@@ -76,7 +76,5 @@ class FileScanEvent(BaseModel):
 
     repo_path: str = Field(..., description="Absolute path to the repository root")
     file_path: str = Field(..., description="Relative path of the file from repo root")
-    file_hash: str | None = Field(
-        None, description="SHA-256 hash of the file content"
-    )
+    file_hash: str | None = Field(None, description="SHA-256 hash of the file content")
     status: FileChangeStatus = Field(..., description="Change status of the file")

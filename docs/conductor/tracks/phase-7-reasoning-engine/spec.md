@@ -33,14 +33,17 @@ The core orchestration happens in a state graph with the following nodes:
 from pydantic import BaseModel
 from typing import List, Optional, Any
 
+
 class ReasoningRequest(BaseModel):
     query: str
     session_id: Optional[str] = None
 
+
 class ReasoningResult(BaseModel):
     answer: str
-    sources_used: List[str] # List of Node IDs or File Paths from Evidence
+    sources_used: List[str]  # List of Node IDs or File Paths from Evidence
     confidence_score: float
+
 
 class ReasoningState(BaseModel):
     query: str

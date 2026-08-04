@@ -1,4 +1,3 @@
-
 from src.dependencies import get_neo4j_manager
 from src.graphql_api.types import EntityNode, Property, RelationshipEdge
 
@@ -60,9 +59,7 @@ async def get_node_by_id(id: str) -> EntityNode | None:
     )
 
 
-async def search_nodes(
-    label: str | None = None, limit: int = 10
-) -> list[EntityNode]:
+async def search_nodes(label: str | None = None, limit: int = 10) -> list[EntityNode]:
     manager = get_neo4j_manager()
     match_clause = f"MATCH (n:{label})" if label else "MATCH (n)"
     query = f"""

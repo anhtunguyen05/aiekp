@@ -118,7 +118,9 @@ def _run_max_fan_in(
     ORDER BY incoming DESC
     LIMIT 100
     """
-    records, _, _ = driver.execute_query(query, threshold=threshold, tenant_id=tenant_id)
+    records, _, _ = driver.execute_query(
+        query, threshold=threshold, tenant_id=tenant_id
+    )
     return [
         RuleViolation(
             rule_type="max-fan-in",
@@ -151,7 +153,9 @@ def _run_max_fan_out(
     ORDER BY outgoing DESC
     LIMIT 100
     """
-    records, _, _ = driver.execute_query(query, threshold=threshold, tenant_id=tenant_id)
+    records, _, _ = driver.execute_query(
+        query, threshold=threshold, tenant_id=tenant_id
+    )
     return [
         RuleViolation(
             rule_type="max-fan-out",
@@ -213,19 +217,24 @@ def _run_no_cross_layer(
 
     violations: list[RuleViolation] = []
     for r in records:
-        if r["src_path"] and r["tgt_path"] and src_re.search(r["src_path"]) and tgt_re.search(r["tgt_path"]):
-                violations.append(
-                    RuleViolation(
-                        rule_type="no-cross-layer",
-                        node_id=r["src_id"],
-                        node_label=r["src_label"],
-                        node_type=r["src_type"],
-                        detail=(
-                            f"Cross-layer dependency detected: "
-                            f"'{r['src_path']}' → '{r['tgt_path']}'."
-                        ),
-                    )
+        if (
+            r["src_path"]
+            and r["tgt_path"]
+            and src_re.search(r["src_path"])
+            and tgt_re.search(r["tgt_path"])
+        ):
+            violations.append(
+                RuleViolation(
+                    rule_type="no-cross-layer",
+                    node_id=r["src_id"],
+                    node_label=r["src_label"],
+                    node_type=r["src_type"],
+                    detail=(
+                        f"Cross-layer dependency detected: "
+                        f"'{r['src_path']}' → '{r['tgt_path']}'."
+                    ),
                 )
+            )
     # Deduplicate by node_id
     seen: set[str] = set()
     unique: list[RuleViolation] = []
@@ -255,7 +264,9 @@ def _run_max_complexity(
     ORDER BY children DESC
     LIMIT 100
     """
-    records, _, _ = driver.execute_query(query, threshold=threshold, tenant_id=tenant_id)
+    records, _, _ = driver.execute_query(
+        query, threshold=threshold, tenant_id=tenant_id
+    )
     return [
         RuleViolation(
             rule_type="max-complexity",
@@ -317,7 +328,9 @@ async def check_rules(
     for rule in rules:
         runner = _RULE_RUNNERS[rule.type]
         try:
-            violations = runner(graph_manager.driver, rule, tenant_id=current_user.tenant_id)
+            violations = runner(
+                graph_manager.driver, rule, tenant_id=current_user.tenant_id
+            )
             all_violations.extend(violations)
             rules_run.append(rule.type)
         except Exception as exc:

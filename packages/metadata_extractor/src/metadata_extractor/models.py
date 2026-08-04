@@ -1,4 +1,3 @@
-
 from pydantic import BaseModel, Field
 
 
@@ -10,9 +9,7 @@ class FunctionMetadata(BaseModel):
     parameters: list[str] = Field(
         default_factory=list, description="List of parameter names/signatures"
     )
-    return_type: str | None = Field(
-        None, description="Return type annotation if any"
-    )
+    return_type: str | None = Field(None, description="Return type annotation if any")
     start_line: int = Field(..., description="Starting line number (0-indexed)")
     end_line: int = Field(..., description="Ending line number (0-indexed)")
 

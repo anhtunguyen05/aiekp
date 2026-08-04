@@ -1,4 +1,3 @@
-
 import strawberry
 
 from src.graphql_api.resolvers import get_node_by_id, search_nodes

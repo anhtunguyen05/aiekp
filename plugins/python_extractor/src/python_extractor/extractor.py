@@ -1,4 +1,3 @@
-
 from metadata_extractor.interfaces import LanguageExtractor
 from metadata_extractor.models import ClassMetadata, FileMetadata, FunctionMetadata
 from parser_core.models import AiekpAstNode
@@ -102,8 +101,18 @@ class PythonExtractor(LanguageExtractor):
             if string_node:
                 # Strip the quotes
                 content = string_node.text
-                if content.startswith('"""') and content.endswith('"""') or content.startswith("'''") and content.endswith("'''"):
+                if (
+                    content.startswith('"""')
+                    and content.endswith('"""')
+                    or content.startswith("'''")
+                    and content.endswith("'''")
+                ):
                     return content[3:-3].strip()
-                elif content.startswith('"') and content.endswith('"') or content.startswith("'") and content.endswith("'"):
+                elif (
+                    content.startswith('"')
+                    and content.endswith('"')
+                    or content.startswith("'")
+                    and content.endswith("'")
+                ):
                     return content[1:-1].strip()
         return None

@@ -99,6 +99,7 @@ class TypeScriptParser(IParser):
         """Parse a TypeScript/TSX file into AST nodes."""
         ...
 
+
 class TypeScriptExtractor(IExtractor):
     def extract(self, ast_result: ASTResult, file_path: str) -> ExtractedMetadata:
         """Extract structured metadata from the AST."""
@@ -125,11 +126,11 @@ The existing scanner already has a `language_detector`. The parser registry need
 ```python
 # packages/knowledge_engine/src/knowledge_engine/pipeline.py (or equivalent)
 PARSER_REGISTRY = {
-    ".py":  PythonParser(),
-    ".ts":  TypeScriptParser(),   # 🆕
-    ".tsx": TypeScriptParser(),   # 🆕
-    ".js":  TypeScriptParser(),   # 🆕 (tree-sitter-javascript)
-    ".jsx": TypeScriptParser(),   # 🆕
+    ".py": PythonParser(),
+    ".ts": TypeScriptParser(),  # 🆕
+    ".tsx": TypeScriptParser(),  # 🆕
+    ".js": TypeScriptParser(),  # 🆕 (tree-sitter-javascript)
+    ".jsx": TypeScriptParser(),  # 🆕
 }
 ```
 

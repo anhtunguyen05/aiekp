@@ -43,12 +43,22 @@ Sau khi đọc codebase, Phase 13 đã **implement sẵn phần lớn Giai đo�
 ```python
 # Target response schema:
 {
-  "source_node": { "id": "...", "type": "Function", "label": "..." },
-  "affected": {
-    "direct":   [{ "id": "...", "type": "...", "label": "...", "via_relation": "CALLS" }],
-    "indirect": [{ "id": "...", "type": "...", "label": "...", "depth": 2, "via_relation": "IMPORTS" }]
-  },
-  "total_count": 12
+    "source_node": {"id": "...", "type": "Function", "label": "..."},
+    "affected": {
+        "direct": [
+            {"id": "...", "type": "...", "label": "...", "via_relation": "CALLS"}
+        ],
+        "indirect": [
+            {
+                "id": "...",
+                "type": "...",
+                "label": "...",
+                "depth": 2,
+                "via_relation": "IMPORTS",
+            }
+        ],
+    },
+    "total_count": 12,
 }
 ```
 
@@ -74,6 +84,7 @@ def test_impact_endpoint_validation():
 
         response = client.get("/graph/impact/some_node?max_depth=6")
         assert response.status_code == 422
+
 
 def test_impact_endpoint_not_found():
     with TestClient(app) as client:

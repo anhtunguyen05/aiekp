@@ -94,19 +94,23 @@ Instructions:
 # -------------------------------------------------------------------------
 
 
-async def _assemble_context(doc_type: str, graph_manager: Neo4jGraphManager, tenant_id: str) -> str:
+async def _assemble_context(
+    doc_type: str, graph_manager: Neo4jGraphManager, tenant_id: str
+) -> str:
     """Collects relevant graph metrics and structures them into text context."""
     driver = graph_manager.driver
 
     # Common stats: labels and hotspots
     labels_records, _, _ = driver.execute_query(
-        "MATCH (n {tenant_id: $tenant_id}) RETURN labels(n)[0] as label, count(*) as count", tenant_id=tenant_id
+        "MATCH (n {tenant_id: $tenant_id}) RETURN labels(n)[0] as label, count(*) as count",
+        tenant_id=tenant_id,
     )
     nodes_by_label = {r["label"]: r["count"] for r in labels_records if r["label"]}
 
     hotspots_records, _, _ = driver.execute_query(
         "MATCH (n {tenant_id: $tenant_id})-[r]-() WITH n, count(r) as rel_count ORDER BY rel_count DESC LIMIT 10 "
-        "RETURN coalesce(n.id, n.path) as id, labels(n)[0] as type, rel_count", tenant_id=tenant_id
+        "RETURN coalesce(n.id, n.path) as id, labels(n)[0] as type, rel_count",
+        tenant_id=tenant_id,
     )
     hotspots = [
         {"id": r["id"], "type": r["type"], "connections": r["rel_count"]}
@@ -125,7 +129,8 @@ async def _assemble_context(doc_type: str, graph_manager: Neo4jGraphManager, ten
             "MATCH (a {tenant_id: $tenant_id})-[r:CONTAINS|DEFINES]->(b {tenant_id: $tenant_id}) "
             "WITH a, type(r) as rel, b, count(*) as count "
             "ORDER BY count DESC LIMIT 50 "
-            "RETURN coalesce(a.id, a.path) as source, rel, coalesce(b.id, b.path) as target", tenant_id=tenant_id
+            "RETURN coalesce(a.id, a.path) as source, rel, coalesce(b.id, b.path) as target",
+            tenant_id=tenant_id,
         )
         edges = [
             {"source": r["source"], "rel": r["rel"], "target": r["target"]}
@@ -143,7 +148,8 @@ async def _assemble_context(doc_type: str, graph_manager: Neo4jGraphManager, ten
             "MATCH ()-[r]->(n {tenant_id: $tenant_id}) "
             "WITH n, count(r) as in_degree "
             "ORDER BY in_degree DESC LIMIT 10 "
-            "RETURN coalesce(n.id, n.path) as id, labels(n)[0] as type, in_degree", tenant_id=tenant_id
+            "RETURN coalesce(n.id, n.path) as id, labels(n)[0] as type, in_degree",
+            tenant_id=tenant_id,
         )
         entry_points = [
             {"id": r["id"], "type": r["type"], "incoming_connections": r["in_degree"]}
@@ -161,7 +167,8 @@ async def _assemble_context(doc_type: str, graph_manager: Neo4jGraphManager, ten
             "MATCH (a:File {tenant_id: $tenant_id})-[r:IMPORTS|CALLS|USES]->(b:File {tenant_id: $tenant_id}) "
             "WITH a, type(r) as rel, b, count(*) as count "
             "ORDER BY count DESC LIMIT 100 "
-            "RETURN a.path as source, rel, b.path as target", tenant_id=tenant_id
+            "RETURN a.path as source, rel, b.path as target",
+            tenant_id=tenant_id,
         )
         file_edges = [
             {"source": r["source"], "rel": r["rel"], "target": r["target"]}
@@ -198,7 +205,9 @@ async def generate_doc(
         yield f"data: {json.dumps({'type': 'status', 'content': 'Assembling context from Knowledge Graph...'})}\n\n"
 
         try:
-            context = await _assemble_context(request.doc_type, graph_manager, current_user.tenant_id)
+            context = await _assemble_context(
+                request.doc_type, graph_manager, current_user.tenant_id
+            )
         except Exception as e:
             yield f"data: {json.dumps({'type': 'error', 'content': f'Error reading graph context: {e!s}'})}\n\n"
             yield "data: [DONE]\n\n"

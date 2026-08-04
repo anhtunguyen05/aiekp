@@ -1,4 +1,3 @@
-
 import tree_sitter_javascript as tsjavascript
 import tree_sitter_typescript as tstypescript
 from parser_core import AiekpAstNode, LanguageParser
