@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+
 from src.telemetry.database import get_telemetry_db
 from src.telemetry.models import Feedback
 

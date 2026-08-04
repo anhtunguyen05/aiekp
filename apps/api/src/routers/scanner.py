@@ -1,11 +1,9 @@
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-from typing import Dict
-
-from prisma import Client as PrismaClient
 
 from aiekp_knowledge_engine import RepositoryScanner
 from aiekp_shared.domain.models import FileChangeStatus
+from fastapi import APIRouter, HTTPException
+from prisma import Client as PrismaClient
+from pydantic import BaseModel
 
 router = APIRouter(prefix="/scanner", tags=["scanner"])
 
@@ -36,7 +34,7 @@ async def scan_repository(request: ScanRequest) -> ScanResponse:
         existing_records = await db.filemetadata.find_many(
             where={"repo_path": repo_path}
         )
-        existing_files: Dict[str, str] = {
+        existing_files: dict[str, str] = {
             record.file_path: record.file_hash for record in existing_records
         }
 

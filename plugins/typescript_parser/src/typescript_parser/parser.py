@@ -1,9 +1,8 @@
-import tree_sitter_typescript as tstypescript
-import tree_sitter_javascript as tsjavascript
-from tree_sitter import Language, Parser, Node
-from typing import List
 
-from parser_core import LanguageParser, AiekpAstNode
+import tree_sitter_javascript as tsjavascript
+import tree_sitter_typescript as tstypescript
+from parser_core import AiekpAstNode, LanguageParser
+from tree_sitter import Language, Node, Parser
 
 
 class TypescriptParser(LanguageParser):
@@ -21,14 +20,14 @@ class TypescriptParser(LanguageParser):
         self.js_parser = Parser(self.js_language)
 
     @property
-    def supported_extensions(self) -> List[str]:
+    def supported_extensions(self) -> list[str]:
         return [".ts", ".tsx", ".js", ".jsx"]
 
     def parse(self, file_content: bytes, file_path: str = "") -> AiekpAstNode:
         """
         Parses TS/JS source code into a normalized AiekpAstNode.
         """
-        if file_path.endswith(".tsx") or file_path.endswith(".jsx"):
+        if file_path.endswith((".tsx", ".jsx")):
             tree = self.tsx_parser.parse(file_content)
         elif file_path.endswith(".ts"):
             tree = self.ts_parser.parse(file_content)

@@ -1,4 +1,3 @@
-from typing import Optional
 
 from metadata_extractor.interfaces import LanguageExtractor
 from metadata_extractor.models import ClassMetadata, FileMetadata, FunctionMetadata
@@ -94,19 +93,19 @@ class TypescriptExtractor(LanguageExtractor):
             end_line=node.end_point[0],
         )
 
-    def _get_child(self, node: AiekpAstNode, child_type: str) -> Optional[AiekpAstNode]:
+    def _get_child(self, node: AiekpAstNode, child_type: str) -> AiekpAstNode | None:
         for child in node.children:
             if child.type == child_type:
                 return child
         return None
 
-    def _get_child_text(self, node: AiekpAstNode, child_type: str) -> Optional[str]:
+    def _get_child_text(self, node: AiekpAstNode, child_type: str) -> str | None:
         child = self._get_child(node, child_type)
         return child.text if child else None
 
     def _extract_docstring_from_previous_sibling(
         self, node: AiekpAstNode
-    ) -> Optional[str]:
+    ) -> str | None:
         # Currently, AiekpAstNode does not expose siblings directly.
         # TS docstrings (JSDoc) are usually 'comment' nodes before the declaration.
         # Since we don't have parent/sibling refs yet, this is difficult.

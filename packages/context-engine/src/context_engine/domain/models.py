@@ -1,11 +1,11 @@
+
 from pydantic import BaseModel
-from typing import List, Optional
 
 
 class RetrievalIntent(BaseModel):
     query: str
-    target_types: List[str]  # e.g., ["class", "method", "function", "module"]
-    semantic_keywords: List[str]
+    target_types: list[str]  # e.g., ["class", "method", "function", "module"]
+    semantic_keywords: list[str]
     graph_expansion_depth: int = 1
 
 
@@ -13,13 +13,13 @@ class EvidenceNode(BaseModel):
     id: str
     name: str
     type: str
-    content: Optional[str] = None
+    content: str | None = None
     properties: dict = {}
-    relationships: List[dict] = []
+    relationships: list[dict] = []
 
 
 class EvidencePayload(BaseModel):
     original_query: str
     intent: RetrievalIntent
-    nodes: List[EvidenceNode]
+    nodes: list[EvidenceNode]
     summary: str

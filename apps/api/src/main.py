@@ -1,9 +1,9 @@
-# ruff: noqa: E402
 import json
 import os
 from contextlib import asynccontextmanager
-from dotenv import load_dotenv
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Load environment variables from .env file
 load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
@@ -20,33 +20,38 @@ if global_config_file.exists():
     except Exception as e:
         print(f"Warning: Failed to load global config from {global_config_file}: {e}")
 
-from fastapi import FastAPI, Depends  # noqa: E402
-from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from strawberry.fastapi import GraphQLRouter  # noqa: E402
-from src.dependencies import init_dependencies, close_dependencies, get_current_user  # noqa: E402
+from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from strawberry.fastapi import GraphQLRouter
+
+from src.config import settings
+from src.dependencies import (
+    close_dependencies,
+    get_current_user,
+    init_dependencies,
+)
+from src.graphql_api.schema import schema
 from src.routers import (
-    health,
-    scanner,
-    ingest,
-    search,
-    graph,
+    auth,
     context,
-    reason,
-    stats,
-    rules,
     docs,
     feedback,
-    auth,
-)  # noqa: E402
-from src.config import settings  # noqa: E402
-from src.graphql_api.schema import schema  # noqa: E402
+    graph,
+    health,
+    ingest,
+    reason,
+    rules,
+    scanner,
+    search,
+    stats,
+)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Initialize Neo4j, Qdrant, etc.
-    from src.telemetry.database import init_db
     from src.auth.database import init_auth_db
+    from src.telemetry.database import init_db
 
     init_db()
     init_auth_db()

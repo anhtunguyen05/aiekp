@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+
 from reasoning_engine.domain.models import ReasoningRequest, ReasoningResult
 
 
@@ -13,7 +14,6 @@ class IReasoningService(ABC):
         Takes a raw query, orchestrates LangGraph to fetch context and synthesize an answer,
         and returns the final ReasoningResult.
         """
-        pass
 
     @abstractmethod
     async def stream_process_query(self, request: ReasoningRequest):
@@ -21,4 +21,3 @@ class IReasoningService(ABC):
         Takes a raw query, orchestrates context fetching and streams the synthesized answer.
         Yields chunks of text.
         """
-        pass

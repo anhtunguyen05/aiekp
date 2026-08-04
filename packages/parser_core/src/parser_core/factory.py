@@ -1,6 +1,5 @@
 import importlib
 import logging
-from typing import Dict
 
 from .interfaces import LanguageParser
 
@@ -13,7 +12,7 @@ class ParserFactory:
     """
 
     def __init__(self):
-        self._parsers: Dict[str, LanguageParser] = {}
+        self._parsers: dict[str, LanguageParser] = {}
 
     def register_parser(self, parser: LanguageParser):
         """

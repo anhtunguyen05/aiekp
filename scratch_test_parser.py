@@ -1,6 +1,6 @@
 from parser_core.factory import ParserFactory
-from python_parser.parser import PythonParser
 from parser_core.models import AiekpAstNode
+from python_parser.parser import PythonParser
 
 
 def print_tree(node: AiekpAstNode, prefix: str = "", is_last: bool = True):

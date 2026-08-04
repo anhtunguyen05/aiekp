@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel
 from context_engine.domain.models import EvidencePayload
 from context_engine.ports.inbound import IContextService
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel
+
 from src.dependencies import get_context_service
 
 router = APIRouter(prefix="/context", tags=["Context Engine"])

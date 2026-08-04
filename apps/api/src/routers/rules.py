@@ -6,7 +6,8 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from knowledge_graph import Neo4jGraphManager
 from pydantic import BaseModel, Field
-from src.dependencies import get_neo4j_manager, get_current_user, CurrentUser
+
+from src.dependencies import CurrentUser, get_current_user, get_neo4j_manager
 
 router = APIRouter(prefix="/rules", tags=["rules"])
 
@@ -212,8 +213,7 @@ def _run_no_cross_layer(
 
     violations: list[RuleViolation] = []
     for r in records:
-        if r["src_path"] and r["tgt_path"]:
-            if src_re.search(r["src_path"]) and tgt_re.search(r["tgt_path"]):
+        if r["src_path"] and r["tgt_path"] and src_re.search(r["src_path"]) and tgt_re.search(r["tgt_path"]):
                 violations.append(
                     RuleViolation(
                         rule_type="no-cross-layer",

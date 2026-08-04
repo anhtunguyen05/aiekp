@@ -1,8 +1,8 @@
+import python_extractor as python_ext
+from knowledge_graph import GraphIngestor, Neo4jGraphManager, QdrantVectorManager
+from metadata_extractor.factory import ExtractorFactory
 from parser_core.factory import ParserFactory
 from python_parser.parser import PythonParser
-from metadata_extractor.factory import ExtractorFactory
-import python_extractor as python_ext
-from knowledge_graph import Neo4jGraphManager, QdrantVectorManager, GraphIngestor
 
 
 def main():

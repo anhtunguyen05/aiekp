@@ -1,6 +1,6 @@
 from parser_core.factory import ParserFactory
-from python_parser.parser import PythonParser
 from python_extractor.extractor import PythonExtractor
+from python_parser.parser import PythonParser
 
 
 def test_python_extractor():

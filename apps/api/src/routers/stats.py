@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 from knowledge_graph import Neo4jGraphManager
-from src.dependencies import get_neo4j_manager, get_current_user, CurrentUser
+
+from src.dependencies import CurrentUser, get_current_user, get_neo4j_manager
 
 router = APIRouter(prefix="/stats", tags=["stats"])
 

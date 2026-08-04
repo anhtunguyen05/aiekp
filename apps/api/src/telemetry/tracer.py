@@ -1,12 +1,12 @@
-import uuid
 import time
-from datetime import datetime, timezone
+import uuid
 from contextlib import contextmanager
-from typing import Optional, Dict, Any, List
+from datetime import UTC, datetime
+from typing import Any
 
 
 def get_utc_now():
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class SimpleTracer:
@@ -14,15 +14,15 @@ class SimpleTracer:
     A lightweight tracer to capture telemetry spans and traces.
     """
 
-    def __init__(self, session_id: Optional[str] = None):
+    def __init__(self, session_id: str | None = None):
         self.trace_id = str(uuid.uuid4())
         self.session_id = session_id
-        self.query: Optional[str] = None
+        self.query: str | None = None
         self.start_time = time.time()
-        self.end_time: Optional[float] = None
-        self.spans: List[Dict[str, Any]] = []
+        self.end_time: float | None = None
+        self.spans: list[dict[str, Any]] = []
         self.total_tokens = 0
-        self.metadata: Dict[str, Any] = {}
+        self.metadata: dict[str, Any] = {}
 
     def set_query(self, query: str):
         self.query = query
@@ -31,7 +31,7 @@ class SimpleTracer:
         self.total_tokens += tokens
 
     @contextmanager
-    def span(self, name: str, inputs: Optional[Dict[str, Any]] = None):
+    def span(self, name: str, inputs: dict[str, Any] | None = None):
         span_id = str(uuid.uuid4())
         span_start = get_utc_now()
 

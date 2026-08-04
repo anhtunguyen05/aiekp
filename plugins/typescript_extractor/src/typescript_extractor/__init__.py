@@ -1,4 +1,5 @@
 from metadata_extractor.factory import ExtractorFactory
+
 from .extractor import TypescriptExtractor
 
 

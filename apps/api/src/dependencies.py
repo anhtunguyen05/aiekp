@@ -1,25 +1,26 @@
+import jwt
+from context_engine.adapters.http_knowledge_client import HttpKnowledgeEngineAdapter
+from context_engine.adapters.keyword_intent import KeywordIntentAdapter
+from context_engine.ports.inbound import IContextService
+from context_engine.services.context_service import ContextService
+from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import OAuth2PasswordBearer
 from knowledge_graph import (
+    Embedder,
+    GraphIngestor,
+    LocalSentenceTransformerEmbedder,
     Neo4jGraphManager,
     QdrantVectorManager,
-    LocalSentenceTransformerEmbedder,
-    GraphIngestor,
-    Embedder,
 )
-from context_engine.ports.inbound import IContextService
-from context_engine.adapters.keyword_intent import KeywordIntentAdapter
-from context_engine.adapters.http_knowledge_client import HttpKnowledgeEngineAdapter
-from context_engine.services.context_service import ContextService
-from reasoning_engine.ports.inbound import IReasoningService
 from reasoning_engine.adapters.context_fetcher import ContextEngineHttpAdapter
 from reasoning_engine.adapters.llm_generator import LangChainLLMAdapter
+from reasoning_engine.ports.inbound import IReasoningService
 from reasoning_engine.services.reasoning_service import ReasoningService
-from src.config import settings
-from fastapi import HTTPException, status, Depends, Request
-from fastapi.security import OAuth2PasswordBearer
-import jwt
 from sqlalchemy.orm import Session
-from src.auth.database import get_auth_db
+
 from src.auth import models, utils
+from src.auth.database import get_auth_db
+from src.config import settings
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
@@ -93,7 +94,6 @@ async def init_dependencies() -> None:
 
 
 async def close_dependencies() -> None:
-    global _neo4j_manager
     if _neo4j_manager:
         _neo4j_manager.close()
 

@@ -1,11 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
-from fastapi.responses import StreamingResponse
-from src.dependencies import get_reasoning_service
-from reasoning_engine.ports.inbound import IReasoningService
-from reasoning_engine.domain.models import ReasoningRequest, ReasoningResult
-from src.telemetry.tracer import SimpleTracer
-from src.telemetry.database import get_telemetry_db
 import json
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi.responses import StreamingResponse
+from reasoning_engine.domain.models import ReasoningRequest, ReasoningResult
+from reasoning_engine.ports.inbound import IReasoningService
+
+from src.dependencies import get_reasoning_service
+from src.telemetry.database import get_telemetry_db
+from src.telemetry.tracer import SimpleTracer
 
 router = APIRouter(prefix="/reason", tags=["Reasoning"])
 

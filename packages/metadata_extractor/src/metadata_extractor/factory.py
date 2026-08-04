@@ -1,6 +1,5 @@
 import importlib
 import logging
-from typing import Dict
 
 from .interfaces import LanguageExtractor
 
@@ -12,7 +11,7 @@ class ExtractorFactory:
     """
 
     def __init__(self):
-        self._extractors: Dict[str, LanguageExtractor] = {}
+        self._extractors: dict[str, LanguageExtractor] = {}
         self._logger = logging.getLogger(__name__)
         self._load_default_plugins()
 

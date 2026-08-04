@@ -1,4 +1,5 @@
 import re
+
 from context_engine.domain.models import RetrievalIntent
 from context_engine.ports.outbound import IIntentAnalyzer
 

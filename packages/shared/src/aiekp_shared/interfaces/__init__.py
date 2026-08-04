@@ -1,3 +1,3 @@
-from .engines import IKnowledgeEngine, IContextEngine, IReasoningEngine
+from .engines import IContextEngine, IKnowledgeEngine, IReasoningEngine
 
-__all__ = ["IKnowledgeEngine", "IContextEngine", "IReasoningEngine"]
+__all__ = ["IContextEngine", "IKnowledgeEngine", "IReasoningEngine"]

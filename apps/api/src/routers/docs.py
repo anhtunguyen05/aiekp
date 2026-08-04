@@ -1,13 +1,19 @@
 import json
 from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
-
 from knowledge_graph import Neo4jGraphManager
-from src.dependencies import get_neo4j_manager, get_reasoning_service, get_current_user, CurrentUser
-from reasoning_engine.ports.inbound import IReasoningService
+from pydantic import BaseModel
 from reasoning_engine.domain.models import ReasoningRequest
+from reasoning_engine.ports.inbound import IReasoningService
+
+from src.dependencies import (
+    CurrentUser,
+    get_current_user,
+    get_neo4j_manager,
+    get_reasoning_service,
+)
 
 router = APIRouter(prefix="/docs", tags=["Docs"])
 
@@ -194,7 +200,7 @@ async def generate_doc(
         try:
             context = await _assemble_context(request.doc_type, graph_manager, current_user.tenant_id)
         except Exception as e:
-            yield f"data: {json.dumps({'type': 'error', 'content': f'Error reading graph context: {str(e)}'})}\n\n"
+            yield f"data: {json.dumps({'type': 'error', 'content': f'Error reading graph context: {e!s}'})}\n\n"
             yield "data: [DONE]\n\n"
             return
 
@@ -219,7 +225,7 @@ async def generate_doc(
                     payload = json.dumps({"type": "message", "content": str(chunk)})
                 yield f"data: {payload}\n\n"
         except Exception as e:
-            yield f"data: {json.dumps({'type': 'error', 'content': f'Error generating document: {str(e)}'})}\n\n"
+            yield f"data: {json.dumps({'type': 'error', 'content': f'Error generating document: {e!s}'})}\n\n"
 
         yield "data: [DONE]\n\n"
 

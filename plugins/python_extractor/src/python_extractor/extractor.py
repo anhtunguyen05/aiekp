@@ -1,4 +1,3 @@
-from typing import Optional
 
 from metadata_extractor.interfaces import LanguageExtractor
 from metadata_extractor.models import ClassMetadata, FileMetadata, FunctionMetadata
@@ -80,17 +79,17 @@ class PythonExtractor(LanguageExtractor):
             end_line=node.end_point[0],
         )
 
-    def _get_child(self, node: AiekpAstNode, child_type: str) -> Optional[AiekpAstNode]:
+    def _get_child(self, node: AiekpAstNode, child_type: str) -> AiekpAstNode | None:
         for child in node.children:
             if child.type == child_type:
                 return child
         return None
 
-    def _get_child_text(self, node: AiekpAstNode, child_type: str) -> Optional[str]:
+    def _get_child_text(self, node: AiekpAstNode, child_type: str) -> str | None:
         child = self._get_child(node, child_type)
         return child.text if child else None
 
-    def _extract_docstring_from_block(self, block_node: AiekpAstNode) -> Optional[str]:
+    def _extract_docstring_from_block(self, block_node: AiekpAstNode) -> str | None:
         """
         In Python, a docstring is an expression_statement -> string at the very beginning of a block.
         """
@@ -103,12 +102,8 @@ class PythonExtractor(LanguageExtractor):
             if string_node:
                 # Strip the quotes
                 content = string_node.text
-                if content.startswith('"""') and content.endswith('"""'):
+                if content.startswith('"""') and content.endswith('"""') or content.startswith("'''") and content.endswith("'''"):
                     return content[3:-3].strip()
-                elif content.startswith("'''") and content.endswith("'''"):
-                    return content[3:-3].strip()
-                elif content.startswith('"') and content.endswith('"'):
-                    return content[1:-1].strip()
-                elif content.startswith("'") and content.endswith("'"):
+                elif content.startswith('"') and content.endswith('"') or content.startswith("'") and content.endswith("'"):
                     return content[1:-1].strip()
         return None

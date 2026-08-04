@@ -1,6 +1,7 @@
 from pathlib import Path
-from parser_core.factory import ParserFactory
+
 from metadata_extractor.factory import ExtractorFactory
+from parser_core.factory import ParserFactory
 
 # Register the plugins (normally done by the app startup)
 # But actually, the parser/extractor factories just need the plugins installed

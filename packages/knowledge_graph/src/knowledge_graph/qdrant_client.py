@@ -1,14 +1,15 @@
-from typing import List, Dict, Any
+import uuid
+from typing import Any
+
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
     Distance,
-    VectorParams,
-    PointStruct,
-    Filter,
     FieldCondition,
+    Filter,
     MatchValue,
+    PointStruct,
+    VectorParams,
 )
-import uuid
 
 
 class QdrantVectorManager:
@@ -32,8 +33,8 @@ class QdrantVectorManager:
     def upsert_vectors(
         self,
         collection_name: str,
-        vectors: List[List[float]],
-        payloads: List[Dict[str, Any]],
+        vectors: list[list[float]],
+        payloads: list[dict[str, Any]],
         tenant_id: str,
     ):
         """
@@ -58,7 +59,7 @@ class QdrantVectorManager:
     def search(
         self,
         collection_name: str,
-        query_vector: List[float],
+        query_vector: list[float],
         tenant_id: str,
         limit: int = 10,
     ):

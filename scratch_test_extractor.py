@@ -1,7 +1,7 @@
+import python_extractor as python_ext
+from metadata_extractor.factory import ExtractorFactory
 from parser_core.factory import ParserFactory
 from python_parser.parser import PythonParser
-from metadata_extractor.factory import ExtractorFactory
-import python_extractor as python_ext
 
 
 def main():

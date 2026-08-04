@@ -1,10 +1,12 @@
 import asyncio
 import json
+import os
+
 from fastapi import APIRouter, BackgroundTasks, Depends, Request
 from fastapi.responses import StreamingResponse
-import os
 from knowledge_graph import GraphIngestor
-from src.dependencies import get_ingestor, get_current_user, CurrentUser
+
+from src.dependencies import CurrentUser, get_current_user, get_ingestor
 from src.schemas import IngestRequest, IngestResponse
 
 router = APIRouter(prefix="/ingest", tags=["ingest"])
@@ -44,13 +46,12 @@ def process_repository(repo_path: str, ingestor: GraphIngestor, tenant_id: str):
     # For now, let's just do a simple file traversal (mocking the scanner if needed)
     # or instantiate the parser and extractor pipelines here.
 
-    from parser_core.factory import ParserFactory
-    from python_parser.parser import PythonParser
-    import typescript_parser.parser as ts_parser
-
-    from metadata_extractor.factory import ExtractorFactory
     import python_extractor as python_ext
     import typescript_extractor.extractor as ts_ext
+    import typescript_parser.parser as ts_parser
+    from metadata_extractor.factory import ExtractorFactory
+    from parser_core.factory import ParserFactory
+    from python_parser.parser import PythonParser
 
     # 1. Setup Parser Factory
     parser_factory = ParserFactory()

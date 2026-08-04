@@ -1,13 +1,14 @@
-import os
 import asyncio
+import os
+
 from fastapi import APIRouter, HTTPException
+from minio import Minio
+from neo4j import AsyncGraphDatabase
 
 # DB Drivers
 from prisma import Prisma
-from neo4j import AsyncGraphDatabase
 from qdrant_client import AsyncQdrantClient
 from redis.asyncio import Redis
-from minio import Minio
 
 router = APIRouter(prefix="/health", tags=["Health"])
 
@@ -20,7 +21,7 @@ async def check_postgres():
         await db.query_raw("SELECT 1")
         return "ok"
     except Exception as e:
-        return f"error: {str(e)}"
+        return f"error: {e!s}"
     finally:
         if db.is_connected():
             await db.disconnect()
@@ -39,7 +40,7 @@ async def check_neo4j():
         await driver.close()
         return "ok"
     except Exception as e:
-        return f"error: {str(e)}"
+        return f"error: {e!s}"
 
 
 async def check_qdrant():
@@ -52,7 +53,7 @@ async def check_qdrant():
         await client.get_collections()
         return "ok"
     except Exception as e:
-        return f"error: {str(e)}"
+        return f"error: {e!s}"
 
 
 async def check_redis():
@@ -70,7 +71,7 @@ async def check_redis():
         await client.close()
         return "ok"
     except Exception as e:
-        return f"error: {str(e)}"
+        return f"error: {e!s}"
 
 
 def check_minio_sync():
@@ -84,7 +85,7 @@ def check_minio_sync():
         client.list_buckets()
         return "ok"
     except Exception as e:
-        return f"error: {str(e)}"
+        return f"error: {e!s}"
 
 
 @router.get("/")

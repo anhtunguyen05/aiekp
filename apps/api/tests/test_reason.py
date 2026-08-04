@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
-from src.main import app
-from src.dependencies import get_reasoning_service
-from reasoning_engine.ports.inbound import IReasoningService
 from reasoning_engine.domain.models import ReasoningRequest, ReasoningResult
+from reasoning_engine.ports.inbound import IReasoningService
+from src.dependencies import get_reasoning_service
+from src.main import app
 
 client = TestClient(app)
 

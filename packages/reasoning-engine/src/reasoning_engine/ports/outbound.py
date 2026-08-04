@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Dict, Any, List
+from typing import Any
 
 
 class IContextFetcher(ABC):
@@ -9,12 +9,11 @@ class IContextFetcher(ABC):
 
     @abstractmethod
     async def fetch_context(
-        self, query: str, target_types: List[str] = None
-    ) -> Dict[str, Any]:
+        self, query: str, target_types: list[str] = None
+    ) -> dict[str, Any]:
         """
         Calls POST /context/retrieve and returns the EvidencePayload as a dict.
         """
-        pass
 
 
 class ILLMGenerator(ABC):
@@ -27,11 +26,9 @@ class ILLMGenerator(ABC):
         """
         Sends the prompt and optional system message to the LLM and returns the completion.
         """
-        pass
 
     @abstractmethod
     async def astream(self, prompt: str, system_message: str = None):
         """
         Sends the prompt and streams the completion back using an async generator.
         """
-        pass
