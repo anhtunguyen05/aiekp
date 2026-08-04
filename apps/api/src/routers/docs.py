@@ -5,7 +5,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from knowledge_graph import Neo4jGraphManager
-from src.dependencies import get_neo4j_manager, get_reasoning_service
+from src.dependencies import get_neo4j_manager, get_reasoning_service, get_current_user, CurrentUser
 from reasoning_engine.ports.inbound import IReasoningService
 from reasoning_engine.domain.models import ReasoningRequest
 
@@ -88,19 +88,19 @@ Instructions:
 # -------------------------------------------------------------------------
 
 
-async def _assemble_context(doc_type: str, graph_manager: Neo4jGraphManager) -> str:
+async def _assemble_context(doc_type: str, graph_manager: Neo4jGraphManager, tenant_id: str) -> str:
     """Collects relevant graph metrics and structures them into text context."""
     driver = graph_manager.driver
 
     # Common stats: labels and hotspots
     labels_records, _, _ = driver.execute_query(
-        "MATCH (n) RETURN labels(n)[0] as label, count(*) as count"
+        "MATCH (n {tenant_id: $tenant_id}) RETURN labels(n)[0] as label, count(*) as count", tenant_id=tenant_id
     )
     nodes_by_label = {r["label"]: r["count"] for r in labels_records if r["label"]}
 
     hotspots_records, _, _ = driver.execute_query(
-        "MATCH (n)-[r]-() WITH n, count(r) as rel_count ORDER BY rel_count DESC LIMIT 10 "
-        "RETURN coalesce(n.id, n.path) as id, labels(n)[0] as type, rel_count"
+        "MATCH (n {tenant_id: $tenant_id})-[r]-() WITH n, count(r) as rel_count ORDER BY rel_count DESC LIMIT 10 "
+        "RETURN coalesce(n.id, n.path) as id, labels(n)[0] as type, rel_count", tenant_id=tenant_id
     )
     hotspots = [
         {"id": r["id"], "type": r["type"], "connections": r["rel_count"]}
@@ -116,10 +116,10 @@ async def _assemble_context(doc_type: str, graph_manager: Neo4jGraphManager) -> 
 
     if doc_type == "architecture_overview":
         edges_records, _, _ = driver.execute_query(
-            "MATCH (a)-[r:CONTAINS|DEFINES]->(b) "
+            "MATCH (a {tenant_id: $tenant_id})-[r:CONTAINS|DEFINES]->(b {tenant_id: $tenant_id}) "
             "WITH a, type(r) as rel, b, count(*) as count "
             "ORDER BY count DESC LIMIT 50 "
-            "RETURN coalesce(a.id, a.path) as source, rel, coalesce(b.id, b.path) as target"
+            "RETURN coalesce(a.id, a.path) as source, rel, coalesce(b.id, b.path) as target", tenant_id=tenant_id
         )
         edges = [
             {"source": r["source"], "rel": r["rel"], "target": r["target"]}
@@ -134,10 +134,10 @@ async def _assemble_context(doc_type: str, graph_manager: Neo4jGraphManager) -> 
 
     elif doc_type == "onboarding_guide" or doc_type == "key_entry_points":
         fanin_records, _, _ = driver.execute_query(
-            "MATCH ()-[r]->(n) "
+            "MATCH ()-[r]->(n {tenant_id: $tenant_id}) "
             "WITH n, count(r) as in_degree "
             "ORDER BY in_degree DESC LIMIT 10 "
-            "RETURN coalesce(n.id, n.path) as id, labels(n)[0] as type, in_degree"
+            "RETURN coalesce(n.id, n.path) as id, labels(n)[0] as type, in_degree", tenant_id=tenant_id
         )
         entry_points = [
             {"id": r["id"], "type": r["type"], "incoming_connections": r["in_degree"]}
@@ -152,10 +152,10 @@ async def _assemble_context(doc_type: str, graph_manager: Neo4jGraphManager) -> 
 
     elif doc_type == "module_dependencies":
         file_edges_records, _, _ = driver.execute_query(
-            "MATCH (a:File)-[r:IMPORTS|CALLS|USES]->(b:File) "
+            "MATCH (a:File {tenant_id: $tenant_id})-[r:IMPORTS|CALLS|USES]->(b:File {tenant_id: $tenant_id}) "
             "WITH a, type(r) as rel, b, count(*) as count "
             "ORDER BY count DESC LIMIT 100 "
-            "RETURN a.path as source, rel, b.path as target"
+            "RETURN a.path as source, rel, b.path as target", tenant_id=tenant_id
         )
         file_edges = [
             {"source": r["source"], "rel": r["rel"], "target": r["target"]}
@@ -176,6 +176,7 @@ async def _assemble_context(doc_type: str, graph_manager: Neo4jGraphManager) -> 
 @router.post("/generate")
 async def generate_doc(
     request: DocGenerateRequest,
+    current_user: CurrentUser = Depends(get_current_user),
     graph_manager: Neo4jGraphManager = Depends(get_neo4j_manager),
     reasoning_service: IReasoningService = Depends(get_reasoning_service),
 ):
@@ -191,7 +192,7 @@ async def generate_doc(
         yield f"data: {json.dumps({'type': 'status', 'content': 'Assembling context from Knowledge Graph...'})}\n\n"
 
         try:
-            context = await _assemble_context(request.doc_type, graph_manager)
+            context = await _assemble_context(request.doc_type, graph_manager, current_user.tenant_id)
         except Exception as e:
             yield f"data: {json.dumps({'type': 'error', 'content': f'Error reading graph context: {str(e)}'})}\n\n"
             yield "data: [DONE]\n\n"
