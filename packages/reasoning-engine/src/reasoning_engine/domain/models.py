@@ -1,4 +1,5 @@
-from typing import List, Optional, Any, Dict
+from typing import Any
+
 from pydantic import BaseModel
 
 
@@ -9,7 +10,7 @@ class ReasoningRequest(BaseModel):
 
 class ReasoningResult(BaseModel):
     answer: str
-    sources_used: List[Dict[str, Any]]
+    sources_used: list[dict[str, Any]]
     confidence_score: float
 
 
@@ -17,10 +18,10 @@ class ReasoningResult(BaseModel):
 class ReasoningState(BaseModel):
     query: str
     session_id: str
-    context_accumulated: List[Dict[str, Any]] = []
+    context_accumulated: list[dict[str, Any]] = []
     is_context_sufficient: bool = False
     iterations: int = 0
-    final_answer: Optional[str] = None
-    sources_used: List[Dict[str, Any]] = []
+    final_answer: str | None = None
+    sources_used: list[dict[str, Any]] = []
     confidence_score: float = 0.0
-    error: Optional[str] = None
+    error: str | None = None

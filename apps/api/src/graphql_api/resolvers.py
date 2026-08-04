@@ -1,13 +1,12 @@
-from typing import List, Optional
-from src.graphql_api.types import EntityNode, RelationshipEdge, Property
 from src.dependencies import get_neo4j_manager
+from src.graphql_api.types import EntityNode, Property, RelationshipEdge
 
 
-def dict_to_properties(d: dict) -> List[Property]:
+def dict_to_properties(d: dict) -> list[Property]:
     return [Property(key=k, value=str(v)) for k, v in d.items()]
 
 
-async def get_node_by_id(id: str) -> Optional[EntityNode]:
+async def get_node_by_id(id: str) -> EntityNode | None:
     manager = get_neo4j_manager()
     query = """
     MATCH (n) WHERE elementId(n) = $id
@@ -60,9 +59,7 @@ async def get_node_by_id(id: str) -> Optional[EntityNode]:
     )
 
 
-async def search_nodes(
-    label: Optional[str] = None, limit: int = 10
-) -> List[EntityNode]:
+async def search_nodes(label: str | None = None, limit: int = 10) -> list[EntityNode]:
     manager = get_neo4j_manager()
     match_clause = f"MATCH (n:{label})" if label else "MATCH (n)"
     query = f"""

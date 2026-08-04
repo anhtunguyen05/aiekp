@@ -1,7 +1,7 @@
-import os
 import json
+import os
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any
 
 CONFIG_DIR = Path.home() / ".aiekp"
 CONFIG_FILE = CONFIG_DIR / "config.json"
@@ -12,7 +12,7 @@ def _ensure_config_dir():
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def read_config() -> Dict[str, Any]:
+def read_config() -> dict[str, Any]:
     """Reads the global configuration from ~/.aiekp/config.json."""
     if not CONFIG_FILE.exists():
         return {}

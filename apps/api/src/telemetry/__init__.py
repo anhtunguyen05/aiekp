@@ -1,12 +1,12 @@
-from .database import init_db, get_telemetry_db
-from .models import Trace, TraceSpan, Feedback
+from .database import get_telemetry_db, init_db
+from .models import Feedback, Trace, TraceSpan
 from .tracer import SimpleTracer
 
 __all__ = [
-    "init_db",
-    "get_telemetry_db",
-    "Trace",
-    "TraceSpan",
     "Feedback",
     "SimpleTracer",
+    "Trace",
+    "TraceSpan",
+    "get_telemetry_db",
+    "init_db",
 ]

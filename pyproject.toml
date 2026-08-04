@@ -18,3 +18,14 @@ exclude = [
     "apps/vscode-extension",
     "apps/dashboard"
 ]
+
+[tool.ruff.lint]
+ignore = [
+    "B008",    # Do not perform function call `Depends` in argument defaults
+    "BLE001",  # Do not catch blind exception: `Exception`
+    "RUF013",  # Implicit Optional
+    "SIM",     # flake8-simplify
+    "S110",    # try-except-pass
+    "S112",    # try-except-continue
+    "PLW1510", # subprocess without check
+]

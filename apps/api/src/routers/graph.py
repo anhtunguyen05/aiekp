@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from knowledge_graph import Neo4jGraphManager
-from src.dependencies import get_neo4j_manager, get_current_user, CurrentUser
+
+from src.dependencies import CurrentUser, get_current_user, get_neo4j_manager
 
 router = APIRouter(prefix="/graph", tags=["graph"])
 
@@ -72,7 +73,7 @@ async def get_node_details(
     RETURN n, collect({type: type(r), target: coalesce(m.id, m.path), target_name: coalesce(m.name, m.path), target_type: labels(m)[0]}) as relationships
     """
 
-    records, summary, keys = graph_manager.driver.execute_query(
+    records, _, _ = graph_manager.driver.execute_query(
         query, node_id=node_id, tenant_id=current_user.tenant_id
     )
 

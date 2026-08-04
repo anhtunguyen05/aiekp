@@ -42,17 +42,20 @@ Following the guidelines in `tech-stack.md`, this engine will be built using **H
 from pydantic import BaseModel
 from typing import List, Optional
 
+
 class RetrievalIntent(BaseModel):
     query: str
     target_types: List[str]  # e.g., ["class", "method"]
     semantic_keywords: List[str]
     graph_expansion_depth: int = 1
 
+
 class EvidenceNode(BaseModel):
     id: str
     name: str
     content: str
     type: str
+
 
 class EvidencePayload(BaseModel):
     original_query: str

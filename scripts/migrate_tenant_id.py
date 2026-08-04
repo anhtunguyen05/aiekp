@@ -1,8 +1,9 @@
 import os
+
 from neo4j import GraphDatabase
 from qdrant_client import QdrantClient
-from src.auth.database import SessionLocal
 from src.auth.crud import get_user_by_email
+from src.auth.database import SessionLocal
 
 NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")

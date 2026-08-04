@@ -1,7 +1,7 @@
+from reasoning_engine.domain.models import ReasoningRequest, ReasoningResult
 from reasoning_engine.ports.inbound import IReasoningService
 from reasoning_engine.ports.outbound import IContextFetcher, ILLMGenerator
-from reasoning_engine.domain.models import ReasoningRequest, ReasoningResult
-from reasoning_engine.services.orchestrator import ReasoningOrchestrator, GraphState
+from reasoning_engine.services.orchestrator import GraphState, ReasoningOrchestrator
 
 
 class ReasoningService(IReasoningService):
@@ -89,5 +89,5 @@ class ReasoningService(IReasoningService):
         except Exception as e:
             yield {
                 "type": "error",
-                "content": f"Error during multi-agent reasoning: {str(e)}",
+                "content": f"Error during multi-agent reasoning: {e!s}",
             }

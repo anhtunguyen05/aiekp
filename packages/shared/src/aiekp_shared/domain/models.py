@@ -1,5 +1,6 @@
 from enum import Enum
-from typing import Optional, Dict, Any, List
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -9,11 +10,11 @@ class Repository(BaseModel):
     uri: str = Field(
         ..., description="URI of the repository (e.g., local path or git URL)"
     )
-    branch: Optional[str] = Field(None, description="Branch name if applicable")
-    commit_hash: Optional[str] = Field(
+    branch: str | None = Field(None, description="Branch name if applicable")
+    commit_hash: str | None = Field(
         None, description="Commit hash for the specific state"
     )
-    language_stack: List[str] = Field(
+    language_stack: list[str] = Field(
         default_factory=list, description="List of primary programming languages"
     )
 
@@ -31,7 +32,7 @@ class ASTNode(BaseModel):
     end_line: int = Field(..., description="End line of the node in the source file")
     raw_content: str = Field(..., description="Raw string content of the code block")
     file_path: str = Field(..., description="Path to the file containing this node")
-    metadata: Dict[str, Any] = Field(
+    metadata: dict[str, Any] = Field(
         default_factory=dict, description="Extracted structural info above AST"
     )
 
@@ -43,10 +44,10 @@ class KnowledgeNode(BaseModel):
     label: str = Field(
         ..., description="Graph node label (e.g., File, Class, Method, ADR)"
     )
-    properties: Dict[str, Any] = Field(
+    properties: dict[str, Any] = Field(
         default_factory=dict, description="Node attributes"
     )
-    embedding: Optional[List[float]] = Field(
+    embedding: list[float] | None = Field(
         None, description="Vector embedding for semantic search"
     )
 
@@ -75,7 +76,5 @@ class FileScanEvent(BaseModel):
 
     repo_path: str = Field(..., description="Absolute path to the repository root")
     file_path: str = Field(..., description="Relative path of the file from repo root")
-    file_hash: Optional[str] = Field(
-        None, description="SHA-256 hash of the file content"
-    )
+    file_hash: str | None = Field(None, description="SHA-256 hash of the file content")
     status: FileChangeStatus = Field(..., description="Change status of the file")

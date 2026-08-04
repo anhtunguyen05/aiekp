@@ -1,8 +1,9 @@
+from datetime import timedelta
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy.orm import Session
-from datetime import timedelta
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 from src.auth import crud, utils
 from src.auth.database import get_auth_db

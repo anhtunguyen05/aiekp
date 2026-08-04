@@ -1,16 +1,17 @@
+from typing import Any
+
 import httpx
-from typing import Dict, Any, List, Optional
 from reasoning_engine.ports.outbound import IContextFetcher
 
 
 class ContextEngineHttpAdapter(IContextFetcher):
-    def __init__(self, base_url: str, token: Optional[str] = None):
+    def __init__(self, base_url: str, token: str | None = None):
         self.base_url = base_url
         self.token = token
 
     async def fetch_context(
-        self, query: str, target_types: List[str] = None
-    ) -> Dict[str, Any]:
+        self, query: str, target_types: list[str] = None
+    ) -> dict[str, Any]:
         """
         Calls the Context Intelligence Engine (Phase 6) to fetch evidence for the query.
         """

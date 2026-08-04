@@ -87,7 +87,6 @@ Instructions:
 - DO NOT invent information not present in the statistics above.
 - Output ONLY valid Markdown, starting with # Architecture Overview.
 """,
-
     "onboarding_guide": """
 You are a senior developer writing a Getting Started guide for a new team member.
 Based on the actual codebase data below, write a practical Onboarding Guide in Markdown.
@@ -101,7 +100,6 @@ Instructions:
 - Highlight any critical files with high connectivity.
 - Output ONLY valid Markdown, starting with # Developer Onboarding Guide.
 """,
-
     "key_entry_points": """
 You are documenting the entry points of a software project.
 Based on the codebase metrics below, list and explain the key entry points.
@@ -114,7 +112,6 @@ Instructions:
 - Explain why each is important (high fan-in = many dependents).
 - Output ONLY valid Markdown, starting with # Key Entry Points.
 """,
-
     "module_dependencies": """
 You are creating a Module Dependencies document.
 Based on the relationship data below, write a dependencies overview with a Mermaid diagram.
@@ -156,17 +153,19 @@ async def generate_doc(request, graph_manager, reasoning_service):
     async def sse_generator():
         yield sse_event("status", "Assembling context from Knowledge Graph...")
         context = await _assemble_context(request.doc_type, graph_manager.driver)
-        
+
         yield sse_event("status", "Generating document with AI...")
         prompt = PROMPT_TEMPLATES[request.doc_type].format(context=context)
-        
+
         # Reuse reasoning_service.stream_process_query với custom query
-        reasoning_request = ReasoningRequest(query=prompt, session_id=request.session_id)
+        reasoning_request = ReasoningRequest(
+            query=prompt, session_id=request.session_id
+        )
         async for chunk in reasoning_service.stream_process_query(reasoning_request):
             yield sse_event_from_chunk(chunk)
-        
+
         yield "data: [DONE]\n\n"
-    
+
     return StreamingResponse(sse_generator(), media_type="text/event-stream")
 ```
 

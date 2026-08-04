@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import List
-from context_engine.domain.models import RetrievalIntent, EvidenceNode
+
+from context_engine.domain.models import EvidenceNode, RetrievalIntent
 
 
 class IIntentAnalyzer(ABC):
@@ -11,11 +11,9 @@ class IIntentAnalyzer(ABC):
 
 class IKnowledgeEngineClient(ABC):
     @abstractmethod
-    async def search_nodes(self, query: str, top_k: int = 5) -> List[dict]:
+    async def search_nodes(self, query: str, top_k: int = 5) -> list[dict]:
         """Performs semantic search to find entry point nodes."""
-        pass
 
     @abstractmethod
     async def get_node_details(self, node_id: str) -> EvidenceNode:
         """Retrieves exact node details and relationships from the Graph DB."""
-        pass

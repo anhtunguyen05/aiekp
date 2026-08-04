@@ -1,13 +1,13 @@
 import os
+
+import python_extractor as python_ext
+from knowledge_graph.embedder import MockEmbedder
 from knowledge_graph.ingestor import GraphIngestor
 from knowledge_graph.neo4j_client import Neo4jGraphManager
 from knowledge_graph.qdrant_client import QdrantVectorManager
-from knowledge_graph.embedder import MockEmbedder
-
+from metadata_extractor.factory import ExtractorFactory
 from parser_core.factory import ParserFactory
 from python_parser.parser import PythonParser
-from metadata_extractor.factory import ExtractorFactory
-import python_extractor as python_ext
 
 
 def test_ingest():

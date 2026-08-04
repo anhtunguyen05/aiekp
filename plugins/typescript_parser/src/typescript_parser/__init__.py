@@ -1,4 +1,5 @@
 from parser_core import ParserFactory
+
 from .parser import TypescriptParser
 
 
@@ -9,4 +10,4 @@ def register(factory: ParserFactory):
     factory.register_parser(TypescriptParser())
 
 
-__all__ = ["register", "TypescriptParser"]
+__all__ = ["TypescriptParser", "register"]

@@ -1,12 +1,14 @@
 import os
-import typer
-import httpx
-from rich.console import Console
-from rich.table import Table
-from rich.markdown import Markdown
-from aiekp_cli.config import API_URL
-from aiekp_cli import config_manager
 import subprocess
+
+import httpx
+import typer
+from rich.console import Console
+from rich.markdown import Markdown
+from rich.table import Table
+
+from aiekp_cli import config_manager
+from aiekp_cli.config import API_URL
 
 app = typer.Typer(
     help="AIEKP Command Line Interface - Interact with your AI Engineering Knowledge Platform"
@@ -217,8 +219,8 @@ def server(port: int = 8000, host: str = "0.0.0.0"):
     )
     try:
         # Assuming the user runs this from the root of the AIEKP repository
-        import subprocess
         import os
+        import subprocess
 
         # Check if apps/api/src/main.py exists relative to current dir
         api_dir = os.path.join(os.getcwd(), "apps", "api")
@@ -384,7 +386,7 @@ def context(query: str = typer.Argument(..., help="Query to retrieve context for
                     f"[bold cyan]Evidence #{i}[/bold cyan] (Relevance: {item.get('relevance_score', 'N/A')})"
                 )
                 console.print(f"[dim]Type: {item.get('entity_type', 'N/A')}[/dim]")
-                if "content" in item and item["content"]:
+                if item.get("content"):
                     # Try to format as markdown if it looks like code
                     md = Markdown(
                         f"```python\n{item['content']}\n```"
@@ -392,7 +394,7 @@ def context(query: str = typer.Argument(..., help="Query to retrieve context for
                         else item["content"]
                     )
                     console.print(md)
-                elif "summary" in item and item["summary"]:
+                elif item.get("summary"):
                     console.print(item["summary"])
                 console.print("-" * 40)
 
@@ -416,8 +418,8 @@ def reason(
     """End-to-end question answering and code reasoning."""
     console.print(f"[bold magenta]Thinking about:[/bold magenta] '{query}'...\n")
     try:
-        import uuid
         import json
+        import uuid
 
         session_id = str(uuid.uuid4())
         payload = {"query": query, "session_id": session_id}

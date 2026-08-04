@@ -1,17 +1,18 @@
 import json
-from typing import TypedDict, List, Dict, Any, Optional
-from langgraph.graph import StateGraph, END
-from langchain_core.messages import BaseMessage, AIMessage
+from typing import Any, TypedDict
+
+from langchain_core.messages import AIMessage, BaseMessage
+from langgraph.graph import END, StateGraph
 from reasoning_engine.ports.outbound import IContextFetcher, ILLMGenerator
 
 
 class GraphState(TypedDict):
     query: str
     session_id: str
-    context_accumulated: List[Dict[str, Any]]
-    sources_used: List[Dict[str, Any]]
-    messages: List[BaseMessage]
-    error: Optional[str]
+    context_accumulated: list[dict[str, Any]]
+    sources_used: list[dict[str, Any]]
+    messages: list[BaseMessage]
+    error: str | None
     next_agent: str
 
 
@@ -147,7 +148,7 @@ class ReasoningOrchestrator:
         except Exception as e:
             # Fallback
             new_msg = AIMessage(
-                content=f"Error parsing supervisor output: {str(e)}\nRaw LLM output was:\n{response_str}",
+                content=f"Error parsing supervisor output: {e!s}\nRaw LLM output was:\n{response_str}",
                 name="Supervisor",
             )
             return {

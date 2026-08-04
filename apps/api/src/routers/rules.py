@@ -6,7 +6,8 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from knowledge_graph import Neo4jGraphManager
 from pydantic import BaseModel, Field
-from src.dependencies import get_neo4j_manager
+
+from src.dependencies import CurrentUser, get_current_user, get_neo4j_manager
 
 router = APIRouter(prefix="/rules", tags=["rules"])
 
@@ -72,10 +73,11 @@ SUPPORTED_RULES = {
 def _run_no_circular_deps(
     driver: Any,
     rule: RuleDefinition,
+    tenant_id: str,
 ) -> list[RuleViolation]:
     """Detect cycles: any node reachable from itself via directed relationships."""
     query = """
-    MATCH (n)-[*2..10]->(n)
+    MATCH (n {tenant_id: $tenant_id})-[*2..10]->(n {tenant_id: $tenant_id})
     WITH DISTINCT n
     RETURN
         coalesce(n.id, n.path) AS node_id,
@@ -83,7 +85,7 @@ def _run_no_circular_deps(
         coalesce(labels(n)[0], 'Unknown') AS node_type
     LIMIT 100
     """
-    records, _, _ = driver.execute_query(query)
+    records, _, _ = driver.execute_query(query, tenant_id=tenant_id)
     return [
         RuleViolation(
             rule_type="no-circular-deps",
@@ -100,11 +102,12 @@ def _run_no_circular_deps(
 def _run_max_fan_in(
     driver: Any,
     rule: RuleDefinition,
+    tenant_id: str,
 ) -> list[RuleViolation]:
     """Detect nodes with more incoming edges than the threshold."""
     threshold = rule.threshold or 10
     query = """
-    MATCH (m)<-[r]-(n)
+    MATCH (m {tenant_id: $tenant_id})<-[r]-(n {tenant_id: $tenant_id})
     WITH m, count(r) AS incoming
     WHERE incoming > $threshold
     RETURN
@@ -115,7 +118,9 @@ def _run_max_fan_in(
     ORDER BY incoming DESC
     LIMIT 100
     """
-    records, _, _ = driver.execute_query(query, threshold=threshold)
+    records, _, _ = driver.execute_query(
+        query, threshold=threshold, tenant_id=tenant_id
+    )
     return [
         RuleViolation(
             rule_type="max-fan-in",
@@ -132,11 +137,12 @@ def _run_max_fan_in(
 def _run_max_fan_out(
     driver: Any,
     rule: RuleDefinition,
+    tenant_id: str,
 ) -> list[RuleViolation]:
     """Detect nodes with more outgoing edges than the threshold."""
     threshold = rule.threshold or 10
     query = """
-    MATCH (n)-[r]->(m)
+    MATCH (n {tenant_id: $tenant_id})-[r]->(m {tenant_id: $tenant_id})
     WITH n, count(r) AS outgoing
     WHERE outgoing > $threshold
     RETURN
@@ -147,7 +153,9 @@ def _run_max_fan_out(
     ORDER BY outgoing DESC
     LIMIT 100
     """
-    records, _, _ = driver.execute_query(query, threshold=threshold)
+    records, _, _ = driver.execute_query(
+        query, threshold=threshold, tenant_id=tenant_id
+    )
     return [
         RuleViolation(
             rule_type="max-fan-out",
@@ -164,6 +172,7 @@ def _run_max_fan_out(
 def _run_no_cross_layer(
     driver: Any,
     rule: RuleDefinition,
+    tenant_id: str,
 ) -> list[RuleViolation]:
     """
     Detect edges that cross forbidden layer boundaries.
@@ -191,7 +200,7 @@ def _run_no_cross_layer(
 
     # Fetch candidate edges and filter in Python so we avoid Neo4j regex plugin dependency
     query = """
-    MATCH (n)-[r]->(m)
+    MATCH (n {tenant_id: $tenant_id})-[r]->(m {tenant_id: $tenant_id})
     WHERE n.path IS NOT NULL AND m.path IS NOT NULL
     RETURN
         coalesce(n.id, n.path)  AS src_id,
@@ -201,27 +210,31 @@ def _run_no_cross_layer(
         m.path AS tgt_path
     LIMIT 5000
     """
-    records, _, _ = driver.execute_query(query)
+    records, _, _ = driver.execute_query(query, tenant_id=tenant_id)
 
     src_re = re.compile(source_pattern, re.IGNORECASE)
     tgt_re = re.compile(target_pattern, re.IGNORECASE)
 
     violations: list[RuleViolation] = []
     for r in records:
-        if r["src_path"] and r["tgt_path"]:
-            if src_re.search(r["src_path"]) and tgt_re.search(r["tgt_path"]):
-                violations.append(
-                    RuleViolation(
-                        rule_type="no-cross-layer",
-                        node_id=r["src_id"],
-                        node_label=r["src_label"],
-                        node_type=r["src_type"],
-                        detail=(
-                            f"Cross-layer dependency detected: "
-                            f"'{r['src_path']}' → '{r['tgt_path']}'."
-                        ),
-                    )
+        if (
+            r["src_path"]
+            and r["tgt_path"]
+            and src_re.search(r["src_path"])
+            and tgt_re.search(r["tgt_path"])
+        ):
+            violations.append(
+                RuleViolation(
+                    rule_type="no-cross-layer",
+                    node_id=r["src_id"],
+                    node_label=r["src_label"],
+                    node_type=r["src_type"],
+                    detail=(
+                        f"Cross-layer dependency detected: "
+                        f"'{r['src_path']}' → '{r['tgt_path']}'."
+                    ),
                 )
+            )
     # Deduplicate by node_id
     seen: set[str] = set()
     unique: list[RuleViolation] = []
@@ -235,11 +248,12 @@ def _run_no_cross_layer(
 def _run_max_complexity(
     driver: Any,
     rule: RuleDefinition,
+    tenant_id: str,
 ) -> list[RuleViolation]:
     """Detect files/modules that contain more children than the threshold."""
     threshold = rule.threshold or 20
     query = """
-    MATCH (n)-[r:CONTAINS]->(m)
+    MATCH (n {tenant_id: $tenant_id})-[r:CONTAINS]->(m {tenant_id: $tenant_id})
     WITH n, count(r) AS children
     WHERE children > $threshold
     RETURN
@@ -250,7 +264,9 @@ def _run_max_complexity(
     ORDER BY children DESC
     LIMIT 100
     """
-    records, _, _ = driver.execute_query(query, threshold=threshold)
+    records, _, _ = driver.execute_query(
+        query, threshold=threshold, tenant_id=tenant_id
+    )
     return [
         RuleViolation(
             rule_type="max-complexity",
@@ -285,6 +301,7 @@ _RULE_RUNNERS = {
 @router.post("/check", response_model=RuleCheckResponse)
 async def check_rules(
     rules: list[RuleDefinition],
+    current_user: CurrentUser = Depends(get_current_user),
     graph_manager: Neo4jGraphManager = Depends(get_neo4j_manager),
 ):
     """
@@ -311,7 +328,9 @@ async def check_rules(
     for rule in rules:
         runner = _RULE_RUNNERS[rule.type]
         try:
-            violations = runner(graph_manager.driver, rule)
+            violations = runner(
+                graph_manager.driver, rule, tenant_id=current_user.tenant_id
+            )
             all_violations.extend(violations)
             rules_run.append(rule.type)
         except Exception as exc:

@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends
-from knowledge_graph import QdrantVectorManager, LocalSentenceTransformerEmbedder
+from knowledge_graph import LocalSentenceTransformerEmbedder, QdrantVectorManager
+
 from src.dependencies import (
-    get_qdrant_manager,
-    get_embedder,
-    get_current_user,
     CurrentUser,
+    get_current_user,
+    get_embedder,
+    get_qdrant_manager,
 )
 from src.schemas import SearchRequest, SearchResponse, SearchResultItem
 

@@ -1,8 +1,8 @@
-import os
 import hashlib
-from typing import AsyncGenerator, Dict, Set
+import os
+from collections.abc import AsyncGenerator
 
-from aiekp_shared.domain.models import FileScanEvent, FileChangeStatus
+from aiekp_shared.domain.models import FileChangeStatus, FileScanEvent
 
 IGNORED_DIRS = {
     ".git",
@@ -46,13 +46,13 @@ class RepositoryScanner:
         self.repo_path = os.path.abspath(repo_path)
 
     async def scan_directory(
-        self, existing_files: Dict[str, str]
+        self, existing_files: dict[str, str]
     ) -> AsyncGenerator[FileScanEvent, None]:
         """
         Scan directory and yield FileScanEvents based on existing_files map.
         existing_files is a dict mapping relative file paths to their last known SHA-256 hash.
         """
-        seen_files: Set[str] = set()
+        seen_files: set[str] = set()
 
         for root, dirs, files in os.walk(self.repo_path):
             # Modify dirs in-place to avoid traversing ignored directories

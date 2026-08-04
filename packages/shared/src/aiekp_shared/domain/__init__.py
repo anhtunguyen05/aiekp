@@ -1,3 +1,3 @@
-from .models import Repository, ASTNode, KnowledgeNode, Evidence
+from .models import ASTNode, Evidence, KnowledgeNode, Repository
 
-__all__ = ["Repository", "ASTNode", "KnowledgeNode", "Evidence"]
+__all__ = ["ASTNode", "Evidence", "KnowledgeNode", "Repository"]

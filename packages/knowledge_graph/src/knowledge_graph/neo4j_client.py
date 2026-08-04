@@ -1,7 +1,7 @@
-from typing import Dict, Any
-from neo4j import GraphDatabase
+from typing import Any
 
 from metadata_extractor.models import FileMetadata
+from neo4j import GraphDatabase
 
 
 class Neo4jGraphManager:
@@ -15,11 +15,11 @@ class Neo4jGraphManager:
     def close(self):
         self.driver.close()
 
-    def _execute_query(self, query: str, parameters: Dict[str, Any] = None):
+    def _execute_query(self, query: str, parameters: dict[str, Any] | None = None):
         with self.driver.session() as session:
             return session.run(query, parameters).data()
 
-    def clear_database(self, tenant_id: str = None):
+    def clear_database(self, tenant_id: str | None = None):
         """
         Deletes nodes and relationships for a specific tenant, or all if tenant_id is None.
         """

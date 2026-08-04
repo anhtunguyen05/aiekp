@@ -1,5 +1,4 @@
 import httpx
-from typing import List, Optional
 from context_engine.domain.models import EvidenceNode
 from context_engine.ports.outbound import IKnowledgeEngineClient
 
@@ -10,12 +9,12 @@ class HttpKnowledgeEngineAdapter(IKnowledgeEngineClient):
     """
 
     def __init__(
-        self, base_url: str = "http://localhost:8000", token: Optional[str] = None
+        self, base_url: str = "http://localhost:8000", token: str | None = None
     ):
         self.base_url = base_url.rstrip("/")
         self.token = token
 
-    async def search_nodes(self, query: str, top_k: int = 5) -> List[dict]:
+    async def search_nodes(self, query: str, top_k: int = 5) -> list[dict]:
         headers = {}
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"

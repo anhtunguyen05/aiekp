@@ -1,8 +1,6 @@
 import tree_sitter_python as tspython
-from tree_sitter import Language, Parser, Node
-from typing import List
-
-from parser_core import LanguageParser, AiekpAstNode
+from parser_core import AiekpAstNode, LanguageParser
+from tree_sitter import Language, Node, Parser
 
 
 class PythonParser(LanguageParser):
@@ -15,7 +13,7 @@ class PythonParser(LanguageParser):
         self.parser = Parser(self.language)
 
     @property
-    def supported_extensions(self) -> List[str]:
+    def supported_extensions(self) -> list[str]:
         return [".py", ".pyw"]
 
     def parse(self, file_content: bytes, file_path: str = "") -> AiekpAstNode:

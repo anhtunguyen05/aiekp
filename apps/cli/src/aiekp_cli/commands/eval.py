@@ -1,6 +1,7 @@
+import json
 import os
 import sqlite3
-import json
+
 import typer
 from rich.console import Console
 
@@ -29,9 +30,9 @@ def run_eval():
         "[bold blue]Running RAGAS evaluation on telemetry data...[/bold blue]"
     )
     try:
+        from datasets import Dataset
         from ragas import evaluate
         from ragas.metrics import answer_relevancy, faithfulness
-        from datasets import Dataset
     except ImportError:
         console.print(
             "[bold red]ragas or datasets library not found. Please install them using `pip install ragas datasets`.[/bold red]"

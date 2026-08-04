@@ -1,7 +1,8 @@
 from metadata_extractor.models import FileMetadata
+
+from .embedder import Embedder
 from .neo4j_client import Neo4jGraphManager
 from .qdrant_client import QdrantVectorManager
-from .embedder import Embedder
 
 
 class GraphIngestor:

@@ -1,7 +1,9 @@
+import uuid
+
 from sqlalchemy.orm import Session
+
 from . import models
 from .utils import get_password_hash
-import uuid
 
 
 def get_user(db: Session, user_id: str):

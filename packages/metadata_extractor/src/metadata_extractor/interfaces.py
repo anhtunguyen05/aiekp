@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
+
 from parser_core.models import AiekpAstNode
+
 from .models import FileMetadata
 
 
@@ -21,4 +23,3 @@ class LanguageExtractor(ABC):
         Returns:
             FileMetadata containing extracted structures.
         """
-        pass

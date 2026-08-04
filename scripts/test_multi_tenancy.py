@@ -1,5 +1,6 @@
-import httpx
 import time
+
+import httpx
 
 API_URL = "http://localhost:8000"
 

@@ -1,8 +1,8 @@
-from fastapi.testclient import TestClient
-from src.main import app
-from src.dependencies import get_context_service
+from context_engine.domain.models import EvidenceNode, EvidencePayload, RetrievalIntent
 from context_engine.ports.inbound import IContextService
-from context_engine.domain.models import EvidencePayload, RetrievalIntent, EvidenceNode
+from fastapi.testclient import TestClient
+from src.dependencies import get_context_service
+from src.main import app
 
 client = TestClient(app)
 

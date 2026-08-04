@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from typing import List
 
 try:
     from sentence_transformers import SentenceTransformer
@@ -15,7 +14,7 @@ class Embedder(ABC):
     """
 
     @abstractmethod
-    def embed(self, texts: List[str]) -> List[List[float]]:
+    def embed(self, texts: list[str]) -> list[list[float]]:
         pass
 
     @property
@@ -35,7 +34,7 @@ class LocalSentenceTransformerEmbedder(Embedder):
         self._model = SentenceTransformer(model_name)
         self._vector_size = self._model.get_sentence_embedding_dimension()
 
-    def embed(self, texts: List[str]) -> List[List[float]]:
+    def embed(self, texts: list[str]) -> list[list[float]]:
         if not texts:
             return []
         embeddings = self._model.encode(texts, convert_to_numpy=True)
@@ -50,7 +49,7 @@ class MockEmbedder(Embedder):
     def __init__(self, size: int = 384):
         self._size = size
 
-    def embed(self, texts: List[str]) -> List[List[float]]:
+    def embed(self, texts: list[str]) -> list[list[float]]:
         import random
 
         return [[random.random() for _ in range(self._size)] for _ in texts]

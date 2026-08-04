@@ -114,3 +114,27 @@ This document provides a high-level summary of all phases of the AI Engineering 
 *   **Summary**: Perform end-to-end testing of the AIEKP platform (CLI, API, Dashboard, VSCode) after recent authentication changes. Package and publish the VSCode Extension to the Microsoft Marketplace. Update onboarding documentation for the public release. (Note: PyPI release is already completed).
 *   **Detailed Spec**: `tracks/phase-17-release/spec.md`
 *   **Status**: Completed ✅
+
+---
+
+## Post-MVP Evolution
+
+### Phase 18: Security Hotfix — Multi-Tenancy Isolation
+*   **Summary**: Patch two critical security gaps: `POST /rules/check` and `POST /docs/generate` execute Cypher queries without a `tenant_id` filter, allowing one tenant to read another tenant's graph data. Audit all 13 routers, fix every gap found, and add integration tests to confirm tenant isolation is enforced end-to-end.
+*   **Detailed Spec**: `tracks/phase-18-security-hotfix/spec.md`
+*   **Status**: Planned 🗓️
+
+### Phase 19: TypeScript Parser Plugin
+*   **Summary**: Implement a full TypeScript/TSX parser plugin using Tree-sitter. Extract Classes, Interfaces, Functions, Methods, Enums, and relationships (IMPORTS, EXPORTS, IMPLEMENTS, EXTENDS, CALLS). Integrate into the existing Knowledge Engine pipeline so that AIEKP can scan and index its own TypeScript/Next.js codebase.
+*   **Detailed Spec**: `tracks/phase-19-typescript-parser/spec.md`
+*   **Status**: Planned 🗓️
+
+### Phase 20: Graph Export & AI Agent Context API
+*   **Summary**: Transform AIEKP from a closed-loop platform into an open context provider. Add `GET /graph/export` (4 formats: markdown, json, mermaid, prompt_context), `GET /graph/prompt?q=<query>` (query-scoped context with a token budget), the `aiekp export` CLI command, and a VSCode "Copy Context for AI" feature — enabling developers to feed AIEKP's Engineering Memory directly into Cursor, Claude Code, and Gemini CLI.
+*   **Detailed Spec**: `tracks/phase-20-graph-export/spec.md`
+*   **Status**: Planned 🗓️
+
+### Phase 21: Production Hardening
+*   **Summary**: Bring AIEKP to production-grade quality. Migrate Auth from SQLite to PostgreSQL, add Rate Limiting middleware (slowapi), add Startup Health Checks for Neo4j/Qdrant/Postgres, enable SSE Streaming in the VSCode Extension, set up a CI/CD pipeline (GitHub Actions), and add Structured Logging (structlog + Prometheus metrics endpoint).
+*   **Detailed Spec**: `tracks/phase-21-production-hardening/spec.md`
+*   **Status**: Planned 🗓️

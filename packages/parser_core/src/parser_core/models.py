@@ -1,4 +1,5 @@
-from typing import Any, Dict, List
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -19,10 +20,10 @@ class AiekpAstNode(BaseModel):
         ..., description="Start point as (row, column)"
     )
     end_point: tuple[int, int] = Field(..., description="End point as (row, column)")
-    children: List["AiekpAstNode"] = Field(
+    children: list["AiekpAstNode"] = Field(
         default_factory=list, description="Child nodes"
     )
-    properties: Dict[str, Any] = Field(
+    properties: dict[str, Any] = Field(
         default_factory=dict, description="Additional language-specific properties"
     )
 
