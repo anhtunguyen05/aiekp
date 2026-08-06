@@ -53,7 +53,7 @@ const baseQueryWithReauth: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  let result = await baseQuery(args, api, extraOptions);
+  const result = await baseQuery(args, api, extraOptions);
 
   if (result.error && result.error.status === 401) {
     // If we get a 401 Unauthorized, dispatch logout to clear state
@@ -64,6 +64,7 @@ const baseQueryWithReauth: BaseQueryFn<
       typeof window !== "undefined" &&
       window.location.pathname !== "/login"
     ) {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/login";
     }
   }
