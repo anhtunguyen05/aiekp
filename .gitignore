@@ -89,3 +89,14 @@ cover/
 *.sqlite
 *.sqlite3
 scan_status.json
+
+# -----------------------------------------------------------------------------
+# Node.js / Web
+# -----------------------------------------------------------------------------
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*

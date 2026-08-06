@@ -1,14 +1,20 @@
-from python_parser.parser import PythonParser
+from typescript_parser.parser import TypescriptParser
 
 
-def test_python_parser():
-    parser = PythonParser()
-    assert ".py" in parser.supported_extensions
+def test_typescript_parser():
+    parser = TypescriptParser()
+    assert ".ts" in parser.supported_extensions
+    assert ".tsx" in parser.supported_extensions
 
-    code = b"def test_func():\n    pass\n"
-    ast = parser.parse(code)
+    code = b"class TestClass { testMethod() {} }"
+    ast = parser.parse(code, "test.ts")
 
-    assert ast.type == "module"
+    assert ast.type == "program"
     assert len(ast.children) == 1
-    assert ast.children[0].type == "function_definition"
-    assert "def test_func():" in ast.children[0].text
+    assert ast.children[0].type == "class_declaration"
+
+    code_tsx = b"const App = () => <div>Hello</div>;"
+    ast_tsx = parser.parse(code_tsx, "app.tsx")
+    assert ast_tsx.type == "program"
+    assert len(ast_tsx.children) == 1
+    assert ast_tsx.children[0].type == "lexical_declaration"

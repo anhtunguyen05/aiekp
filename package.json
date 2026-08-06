@@ -1,0 +1,30 @@
+{
+  "name": "aiekp",
+  "version": "1.0.0",
+  "description": "AIEKP is an AI-powered engineering knowledge platform that transforms your codebase into a navigable, reasoning-capable Knowledge Graph. With AIEKP, you can ask architectural questions, perform code queries, and seamlessly trace evidence through your code repository—right from your terminal or VSCode editor.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "prepare": "husky"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anhtunguyen05/aiekp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/anhtunguyen05/aiekp/issues"
+  },
+  "homepage": "https://github.com/anhtunguyen05/aiekp#readme",
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.3.0",
+    "prettier": "^3.9.6"
+  }
+}

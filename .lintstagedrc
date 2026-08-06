@@ -1,0 +1,9 @@
+{
+  "*.py": [
+    "uvx ruff check --fix",
+    "uvx ruff format"
+  ],
+  "*.{ts,tsx,js,jsx,json,md,css}": [
+    "npx prettier --write"
+  ]
+}

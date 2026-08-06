@@ -10,9 +10,10 @@
 
 AIEKP currently ships only a **Python parser plugin** (`plugins/python_parser/`). This creates a critical contradiction:
 
-> *AIEKP is built inside a TypeScript/Next.js monorepo, yet its own codebase cannot be analyzed into the Knowledge Graph.*
+> _AIEKP is built inside a TypeScript/Next.js monorepo, yet its own codebase cannot be analyzed into the Knowledge Graph._
 
 The vast majority of modern software stacks include TypeScript (Node.js backends, React/Next.js frontends, NestJS). Without a TypeScript parser, AIEKP cannot:
+
 - Analyze its own codebase (`apps/dashboard/`, `apps/vscode-extension/`).
 - Serve engineering teams running TypeScript/JavaScript stacks.
 - Perform cross-language impact analysis (e.g., Python API → TypeScript Dashboard).
@@ -32,38 +33,41 @@ The vast majority of modern software stacks include TypeScript (Node.js backends
 
 ### 3.1. Node Types (Neo4j)
 
-| Node Label | Python Equivalent | TypeScript Construct |
-|---|---|---|
-| `File` | `File` | Every `.ts`, `.tsx`, `.js`, `.jsx` file |
-| `Class` | `Class` | `class Foo { ... }` |
-| `Interface` | — | `interface IFoo { ... }` |
-| `TypeAlias` | — | `type Foo = ...` |
-| `Function` | `Function` | `function foo()` / `const foo = () =>` |
-| `Method` | `Method` | Method inside a class |
-| `Variable` | — | `const`, `let`, `export const` |
-| `Enum` | — | `enum Direction { ... }` |
+| Node Label  | Python Equivalent | TypeScript Construct                    |
+| ----------- | ----------------- | --------------------------------------- |
+| `File`      | `File`            | Every `.ts`, `.tsx`, `.js`, `.jsx` file |
+| `Class`     | `Class`           | `class Foo { ... }`                     |
+| `Interface` | —                 | `interface IFoo { ... }`                |
+| `TypeAlias` | —                 | `type Foo = ...`                        |
+| `Function`  | `Function`        | `function foo()` / `const foo = () =>`  |
+| `Method`    | `Method`          | Method inside a class                   |
+| `Variable`  | —                 | `const`, `let`, `export const`          |
+| `Enum`      | —                 | `enum Direction { ... }`                |
 
 ### 3.2. Relationship Types (Neo4j)
 
-| Relationship | Description |
-|---|---|
-| `CONTAINS` | File → Class, Class → Method, File → Function |
-| `IMPORTS` | File → File (via `import ... from '...'`) |
-| `IMPLEMENTS` | Class → Interface |
-| `EXTENDS` | Class → Class, Interface → Interface |
-| `CALLS` | Function/Method → Function/Method |
-| `USES` | Function → Type/Interface |
-| `EXPORTS` | File → Class/Function/Variable (named exports) |
+| Relationship | Description                                    |
+| ------------ | ---------------------------------------------- |
+| `CONTAINS`   | File → Class, Class → Method, File → Function  |
+| `IMPORTS`    | File → File (via `import ... from '...'`)      |
+| `IMPLEMENTS` | Class → Interface                              |
+| `EXTENDS`    | Class → Class, Interface → Interface           |
+| `CALLS`      | Function/Method → Function/Method              |
+| `USES`       | Function → Type/Interface                      |
+| `EXPORTS`    | File → Class/Function/Variable (named exports) |
 
 ### 3.3. Extracted Properties
 
 **File node:**
+
 - `path`, `name`, `language: "typescript"`, `tenant_id`, `hash`
 
 **Class/Interface node:**
+
 - `id`, `name`, `file_path`, `start_line`, `end_line`, `docstring`, `is_exported`, `is_abstract`
 
 **Function/Method node:**
+
 - `id`, `name`, `file_path`, `start_line`, `end_line`, `docstring`, `parameters`, `return_type`, `is_async`, `is_exported`
 
 ---
@@ -172,22 +176,22 @@ PARSER_REGISTRY = {
 
 ## 6. Technology Stack
 
-| Library | Purpose |
-|---|---|
-| `tree-sitter-languages` | Pre-compiled Tree-sitter grammars for TS, TSX, and JS |
-| `tree-sitter` | Core Tree-sitter Python bindings |
+| Library                           | Purpose                                                |
+| --------------------------------- | ------------------------------------------------------ |
+| `tree-sitter-languages`           | Pre-compiled Tree-sitter grammars for TS, TSX, and JS  |
+| `tree-sitter`                     | Core Tree-sitter Python bindings                       |
 | Existing `parser_core` interfaces | Ensures plugin compatibility with the Knowledge Engine |
 
 ---
 
 ## 7. Risks & Mitigations
 
-| Risk | Severity | Mitigation |
-|---|---|---|
-| Complex dynamic imports / barrel re-exports | High | MVP handles static imports only; dynamic imports are a future enhancement |
-| Arrow function / anonymous function naming | Medium | Derive the name from the assigned variable (e.g., `const foo = () =>` → name = "foo") |
-| TSX JSX syntax complexity | Medium | Use the dedicated TSX grammar instead of the standard TS grammar |
-| Performance with large TS codebases (>10k files) | Low | Incremental scan (from Phase 1) only processes changed files |
+| Risk                                             | Severity | Mitigation                                                                            |
+| ------------------------------------------------ | -------- | ------------------------------------------------------------------------------------- |
+| Complex dynamic imports / barrel re-exports      | High     | MVP handles static imports only; dynamic imports are a future enhancement             |
+| Arrow function / anonymous function naming       | Medium   | Derive the name from the assigned variable (e.g., `const foo = () =>` → name = "foo") |
+| TSX JSX syntax complexity                        | Medium   | Use the dedicated TSX grammar instead of the standard TS grammar                      |
+| Performance with large TS codebases (>10k files) | Low      | Incremental scan (from Phase 1) only processes changed files                          |
 
 ---
 
@@ -209,3 +213,40 @@ PARSER_REGISTRY = {
 - Complex TypeScript decorators (NestJS `@Controller`, Angular `@Component`) — future enhancement.
 - Type inference (inferring variable types from context) — too complex for MVP.
 - Java, Go, Rust parsers — each will be a separate plugin in future phases.
+
+---
+
+## 10. GitHub Issue
+
+**Title**: `[Feature] Phase 19: TypeScript Parser Plugin Implementation`
+
+**Labels**: `enhancement`, `plugin`, `typescript`, `parser`
+
+**Assignees**: `@agent`
+
+**Description**:
+
+### Background
+
+AIEKP currently only supports Python parsing. As a Next.js/TypeScript monorepo, it's critical that AIEKP can parse its own codebase, as well as support standard TS/JS environments for users.
+
+### Objectives
+
+- Build a TypeScript AST parser using `tree-sitter`.
+- Build a metadata extractor that pulls out `Class`, `Interface`, `Function`, `Method`, `Imports`, and handles JS/TS specific exports and arrow functions.
+- Hook up the extracted metadata to the Neo4j Knowledge Graph with `IMPORTS`, `EXTENDS`, `IMPLEMENTS` and `CONTAINS` relationships.
+
+### Tasks
+
+- [x] Implement Tree-sitter AST parser (`plugins/typescript_parser`).
+- [x] Implement AST Metadata Extractor for TypeScript (`plugins/typescript_extractor`).
+- [x] Expand `metadata_extractor` data models (`is_exported`, `is_interface`, `extends`, `implements`).
+- [x] Update Neo4j graph schemas to map cross-file `IMPORTS` and class heritage (`EXTENDS`/`IMPLEMENTS`).
+- [x] Integrate with Qdrant vector payloads for RAG indexing.
+- [x] Write parser and extractor unit tests.
+
+### Acceptance Criteria
+
+- Full parse capability for `.ts` and `.tsx` files.
+- Accurate creation of structural edges in Neo4j.
+- Passes all unit tests.
