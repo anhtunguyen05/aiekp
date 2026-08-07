@@ -50,6 +50,23 @@ class Neo4jGraphManager:
             },
         )
 
+        # 1.5 Create IMPORTS edges
+        if metadata.imports:
+            imports_query = """
+            MATCH (f:File {path: $file_path, tenant_id: $tenant_id})
+            UNWIND $imports AS import_path
+            MERGE (target:File {path: import_path, tenant_id: $tenant_id})
+            MERGE (f)-[:IMPORTS]->(target)
+            """
+            self._execute_query(
+                imports_query,
+                {
+                    "file_path": metadata.file_path,
+                    "imports": metadata.imports,
+                    "tenant_id": tenant_id,
+                },
+            )
+
         # 2. Merge Standalone Functions and link to File
         for func in metadata.standalone_functions:
             func_id = f"{metadata.file_path}::{func.name}"
@@ -59,7 +76,8 @@ class Neo4jGraphManager:
             SET func.name = $name,
                 func.docstring = $docstring,
                 func.parameters = $parameters,
-                func.return_type = $return_type
+                func.return_type = $return_type,
+                func.is_exported = $is_exported
             MERGE (f)-[:DEFINES]->(func)
             """
             self._execute_query(
@@ -71,6 +89,7 @@ class Neo4jGraphManager:
                     "docstring": func.docstring,
                     "parameters": func.parameters,
                     "return_type": func.return_type,
+                    "is_exported": getattr(func, "is_exported", False),
                     "tenant_id": tenant_id,
                 },
             )
@@ -82,7 +101,9 @@ class Neo4jGraphManager:
             MATCH (f:File {path: $file_path, tenant_id: $tenant_id})
             MERGE (c:Class {id: $cls_id, tenant_id: $tenant_id})
             SET c.name = $name,
-                c.docstring = $docstring
+                c.docstring = $docstring,
+                c.is_exported = $is_exported,
+                c.is_interface = $is_interface
             MERGE (f)-[:DEFINES]->(c)
             """
             self._execute_query(
@@ -92,9 +113,36 @@ class Neo4jGraphManager:
                     "cls_id": cls_id,
                     "name": cls.name,
                     "docstring": cls.docstring,
+                    "is_exported": getattr(cls, "is_exported", False),
+                    "is_interface": getattr(cls, "is_interface", False),
                     "tenant_id": tenant_id,
                 },
             )
+
+            if getattr(cls, "extends", None):
+                self._execute_query(
+                    """
+                MATCH (c:Class {id: $cls_id, tenant_id: $tenant_id})
+                MERGE (target:Class {name: $extends_name, tenant_id: $tenant_id})
+                MERGE (c)-[:EXTENDS]->(target)
+                """,
+                    {
+                        "cls_id": cls_id,
+                        "tenant_id": tenant_id,
+                        "extends_name": cls.extends,
+                    },
+                )
+
+            if getattr(cls, "implements", None):
+                for impl in cls.implements:
+                    self._execute_query(
+                        """
+                    MATCH (c:Class {id: $cls_id, tenant_id: $tenant_id})
+                    MERGE (target:Class {name: $impl_name, tenant_id: $tenant_id})
+                    MERGE (c)-[:IMPLEMENTS]->(target)
+                    """,
+                        {"cls_id": cls_id, "tenant_id": tenant_id, "impl_name": impl},
+                    )
 
             # 4. Merge Methods and link to Class
             for method in cls.methods:
@@ -106,7 +154,8 @@ class Neo4jGraphManager:
                     m.docstring = $docstring,
                     m.parameters = $parameters,
                     m.return_type = $return_type,
-                    m.is_method = true
+                    m.is_method = true,
+                    m.is_exported = $is_exported
                 MERGE (c)-[:CONTAINS]->(m)
                 """
                 self._execute_query(
@@ -118,6 +167,7 @@ class Neo4jGraphManager:
                         "docstring": method.docstring,
                         "parameters": method.parameters,
                         "return_type": method.return_type,
+                        "is_exported": getattr(method, "is_exported", False),
                         "tenant_id": tenant_id,
                     },
                 )

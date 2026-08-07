@@ -38,6 +38,8 @@ class GraphIngestor:
         # Standalone functions
         for func in metadata.standalone_functions:
             text = f"Function: {func.name}\n"
+            if getattr(func, "is_exported", False):
+                text += "Exported: True\n"
             if func.docstring:
                 text += f"Docstring: {func.docstring}\n"
             text += f"Parameters: {', '.join(func.parameters)}"
@@ -49,12 +51,22 @@ class GraphIngestor:
                     "type": "function",
                     "name": func.name,
                     "file_path": metadata.file_path,
+                    "is_exported": getattr(func, "is_exported", False),
                 }
             )
 
         # Classes
         for cls in metadata.classes:
-            cls_text = f"Class: {cls.name}\n"
+            is_interface = getattr(cls, "is_interface", False)
+            type_label = "Interface" if is_interface else "Class"
+
+            cls_text = f"{type_label}: {cls.name}\n"
+            if getattr(cls, "is_exported", False):
+                cls_text += "Exported: True\n"
+            if getattr(cls, "extends", None):
+                cls_text += f"Extends: {cls.extends}\n"
+            if getattr(cls, "implements", None):
+                cls_text += f"Implements: {', '.join(cls.implements)}\n"
             if cls.docstring:
                 cls_text += f"Docstring: {cls.docstring}\n"
 
@@ -62,15 +74,18 @@ class GraphIngestor:
             payloads.append(
                 {
                     "id": f"{metadata.file_path}::{cls.name}",
-                    "type": "class",
+                    "type": "interface" if is_interface else "class",
                     "name": cls.name,
                     "file_path": metadata.file_path,
+                    "is_exported": getattr(cls, "is_exported", False),
+                    "extends": getattr(cls, "extends", None),
+                    "implements": getattr(cls, "implements", []),
                 }
             )
 
             # Methods inside classes
             for method in cls.methods:
-                method_text = f"Method: {method.name} of Class: {cls.name}\n"
+                method_text = f"Method: {method.name} of {type_label}: {cls.name}\n"
                 if method.docstring:
                     method_text += f"Docstring: {method.docstring}\n"
                 method_text += f"Parameters: {', '.join(method.parameters)}"

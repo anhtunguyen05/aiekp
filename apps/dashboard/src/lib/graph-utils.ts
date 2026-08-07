@@ -1,4 +1,4 @@
-import { Node as RFNode, Edge as RFEdge } from '@xyflow/react';
+import { Node as RFNode, Edge as RFEdge } from "@xyflow/react";
 
 export interface ApiNode {
   id: string;
@@ -19,19 +19,21 @@ export interface ApiEdge {
 
 /** Normalize Windows/POSIX paths to forward-slash and lowercase drive letter */
 function normalizePath(p: string): string {
-  return p.replace(/\\/g, '/').replace(/^([A-Z]):/, (_, d) => d.toLowerCase() + ':');
+  return p
+    .replace(/\\/g, "/")
+    .replace(/^([A-Z]):/, (_, d) => d.toLowerCase() + ":");
 }
 
 /** Extract segments from an absolute file path (only directory parts) */
 function getPathSegments(filePath: string): string[] {
   const norm = normalizePath(filePath);
-  const parts = norm.split('/');
+  const parts = norm.split("/");
   return parts.slice(0, -1); // everything except the filename itself
 }
 
 /** Build a canonical directory ID from a prefix of path segments */
 function buildDirId(segments: string[]): string {
-  return 'dir::' + segments.join('/');
+  return "dir::" + segments.join("/");
 }
 
 /** Find the common prefix root of all file paths (e.g. "d:/AIEKP") */
@@ -62,7 +64,7 @@ export function buildReactFlowGraph(
 
   // ── 1. Filter duplicates: normalize IDs and deduplicate File nodes ──
   const seenFileIds = new Map<string, string>(); // normalized → original id
-  const fileNodes = nodes.filter(n => n.type === 'File');
+  const fileNodes = nodes.filter((n) => n.type === "File");
   const deduplicatedFiles = new Set<string>();
 
   for (const fn of fileNodes) {
@@ -73,30 +75,38 @@ export function buildReactFlowGraph(
     }
   }
 
-  // Exclude noisy paths like node_modules
-  const EXCLUDED_PATTERNS = ['node_modules'];
+  // Exclude noisy paths like node_modules and unresolved external imports
+  const EXCLUDED_PATTERNS = ["node_modules"];
   const isExcluded = (id: string) =>
-    EXCLUDED_PATTERNS.some(p => normalizePath(id).includes(p));
+    EXCLUDED_PATTERNS.some((p) => normalizePath(id).includes(p));
+
+  const isAbsolutePath = (id: string) => {
+    return /^([a-zA-Z]:[\\/]|^\/)/.test(id);
+  };
 
   const cleanFileNodes = fileNodes.filter(
-    n => deduplicatedFiles.has(n.id) && !isExcluded(n.id),
+    (n) =>
+      deduplicatedFiles.has(n.id) && !isExcluded(n.id) && isAbsolutePath(n.id),
   );
 
   // ── 2. Build parent map from DEFINES/CONTAINS edges ──
   // For non-file nodes (Class, Function) use the edge-based parentId
   const edgeParentMap = new Map<string, string>();
-  edges.forEach(e => {
-    if (e.type === 'CONTAINS' || e.type === 'DEFINES') {
+  edges.forEach((e) => {
+    if (e.type === "CONTAINS" || e.type === "DEFINES") {
       edgeParentMap.set(e.target, e.source);
     }
   });
 
   // ── 3. Synthesize Directory nodes from File paths ──
-  const filePaths = cleanFileNodes.map(n => n.id);
+  const filePaths = cleanFileNodes.map((n) => n.id);
   const commonRoot = findCommonRoot(filePaths);
 
   // Map: dirId → { label, parentId }
-  const dirMeta = new Map<string, { label: string; parentId: string | undefined }>();
+  const dirMeta = new Map<
+    string,
+    { label: string; parentId: string | undefined }
+  >();
 
   for (const filePath of filePaths) {
     const segs = getPathSegments(normalizePath(filePath));
@@ -118,10 +128,10 @@ export function buildReactFlowGraph(
     rfNodes.push({
       id: dirId,
       position: { x: 0, y: 0 },
-      type: 'Directory',
+      type: "Directory",
       data: {
         label: meta.label,
-        type: 'Directory',
+        type: "Directory",
         originalData: null,
         parentId: meta.parentId,
         width: 200,
@@ -133,21 +143,19 @@ export function buildReactFlowGraph(
   // ── 4. Push File RF nodes (with parentId pointing to their immediate dir) ──
   for (const fileNode of cleanFileNodes) {
     const segs = getPathSegments(normalizePath(fileNode.id));
-    const fileName = normalizePath(fileNode.id).split('/').pop() || fileNode.id;
+    const fileName = normalizePath(fileNode.id).split("/").pop() || fileNode.id;
 
     // Parent dir is the immediate directory above this file
     const parentDirId =
-      segs.length > commonRoot.length
-        ? buildDirId(segs)
-        : undefined;
+      segs.length > commonRoot.length ? buildDirId(segs) : undefined;
 
     rfNodes.push({
       id: fileNode.id,
       position: { x: 0, y: 0 },
-      type: 'File',
+      type: "File",
       data: {
         label: fileName,
-        type: 'File',
+        type: "File",
         originalData: fileNode,
         parentId: parentDirId,
         width: 220,
@@ -158,7 +166,7 @@ export function buildReactFlowGraph(
 
   // ── 5. Push Class / Function nodes (parentId from edge map) ──
   const nonFileNodes = nodes.filter(
-    n => n.type !== 'File' && !isExcluded(n.id),
+    (n) => n.type !== "File" && !isExcluded(n.id),
   );
 
   // Deduplicate non-file nodes by normalized ID
@@ -169,7 +177,7 @@ export function buildReactFlowGraph(
     seenNonFileIds.add(norm);
 
     // Label = last segment after "::"
-    const label = node.id.split('::').pop() || node.id;
+    const label = node.id.split("::").pop() || node.id;
 
     // The parent from the edge map might use a different case → match by normalizing
     const rawParentId = edgeParentMap.get(node.id);
@@ -179,7 +187,7 @@ export function buildReactFlowGraph(
       const normParent = normalizePath(rawParentId);
       // Check if it is one of our clean file nodes
       const matchedFile = cleanFileNodes.find(
-        f => normalizePath(f.id) === normParent,
+        (f) => normalizePath(f.id) === normParent,
       );
       if (matchedFile) {
         resolvedParentId = matchedFile.id;
@@ -189,28 +197,29 @@ export function buildReactFlowGraph(
     rfNodes.push({
       id: node.id,
       position: { x: 0, y: 0 },
-      type: node.type as 'Class' | 'Function',
+      type: node.type as "Class" | "Function",
       data: {
-        label: label.length > 30 ? label.slice(0, 28) + '…' : label,
+        label: label.length > 30 ? label.slice(0, 28) + "…" : label,
         type: node.type,
         originalData: node,
         parentId: resolvedParentId,
-        width: node.type === 'Class' ? 200 : 180,
+        width: node.type === "Class" ? 200 : 180,
         height: 52,
       },
     });
   }
 
   // ── 6. Push RF edges (skip structural ones — hierarchy is shown by parentId) ──
-  const validNodeIds = new Set(rfNodes.map(n => n.id));
-  edges.forEach(edge => {
-    if (!validNodeIds.has(edge.source) || !validNodeIds.has(edge.target)) return;
+  const validNodeIds = new Set(rfNodes.map((n) => n.id));
+  edges.forEach((edge) => {
+    if (!validNodeIds.has(edge.source) || !validNodeIds.has(edge.target))
+      return;
 
     rfEdges.push({
       id: `${edge.source}→${edge.target}`,
       source: edge.source,
       target: edge.target,
-      type: 'default',
+      type: "default",
       data: { originalData: edge },
     });
   });

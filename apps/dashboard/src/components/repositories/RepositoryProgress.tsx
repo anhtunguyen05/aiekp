@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, AlertCircle } from "lucide-react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { aiekpApi } from "@/store/api/aiekpApi";
+import { fetchEventSource } from "@microsoft/fetch-event-source";
+import { RootState } from "@/store";
 
 interface RepositoryProgressProps {
   repoPath: string;
@@ -21,44 +23,47 @@ export function RepositoryProgress({ repoPath }: RepositoryProgressProps) {
   const [status, setStatus] = useState<ScanStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const dispatch = useDispatch();
+  const token = useSelector((state: RootState) => state.auth.token);
 
   useEffect(() => {
     if (!repoPath) return;
 
-    // Use SSE to listen to progress
-    const eventSource = new EventSource(
-      `http://localhost:8000/ingest/progress?repo_path=${encodeURIComponent(repoPath)}`
-    );
+    const controller = new AbortController();
 
-    eventSource.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data) as ScanStatus;
-        setStatus(data);
+    fetchEventSource(
+      `http://localhost:8000/ingest/progress?repo_path=${encodeURIComponent(repoPath)}`,
+      {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        signal: controller.signal,
+        onmessage(event) {
+          try {
+            const data = JSON.parse(event.data) as ScanStatus;
+            setStatus(data);
 
-        // Close connection if completed or error
-        if (data.status === "completed" || data.status === "error") {
-          eventSource.close();
-          
-          if (data.status === "completed") {
-            // Invalidate the knowledge graph and stats cache so they refresh when user goes back
-            dispatch(aiekpApi.util.invalidateTags(["Graph", "Stats"]));
+            if (data.status === "completed" || data.status === "error") {
+              controller.abort();
+
+              if (data.status === "completed") {
+                dispatch(aiekpApi.util.invalidateTags(["Graph", "Stats"]));
+              }
+            }
+          } catch (err) {
+            console.error("Failed to parse SSE data", err);
           }
-        }
-      } catch (err) {
-        console.error("Failed to parse SSE data", err);
-      }
-    };
-
-    eventSource.onerror = (err) => {
-      console.error("SSE Error", err);
-      setError("Connection to server lost.");
-      eventSource.close();
-    };
+        },
+        onerror(err) {
+          console.error("SSE Error", err);
+          setError("Connection to server lost.");
+          controller.abort();
+          throw err; // prevent retries
+        },
+      },
+    ).catch(() => {});
 
     return () => {
-      eventSource.close();
+      controller.abort();
     };
-  }, [repoPath, dispatch]);
+  }, [repoPath, dispatch, token]);
 
   if (!status) {
     return (
@@ -80,7 +85,8 @@ export function RepositoryProgress({ repoPath }: RepositoryProgressProps) {
           )}
           {(status.status === "running" || status.status === "starting") && (
             <span className="flex items-center gap-1 text-amber-400">
-              <Loader2 size={16} className="animate-spin" /> {status.status === "starting" ? "Starting" : "Scanning"}
+              <Loader2 size={16} className="animate-spin" />{" "}
+              {status.status === "starting" ? "Starting" : "Scanning"}
             </span>
           )}
           {status.status === "error" && (
@@ -93,7 +99,9 @@ export function RepositoryProgress({ repoPath }: RepositoryProgressProps) {
 
       <div className="space-y-1.5">
         <div className="flex justify-between text-xs text-zinc-400">
-          <span>{status.processed_files} / {status.total_files} files</span>
+          <span>
+            {status.processed_files} / {status.total_files} files
+          </span>
           <span>{status.progress}%</span>
         </div>
         <div className="w-full bg-zinc-800 rounded-full h-2 overflow-hidden">
@@ -105,14 +113,15 @@ export function RepositoryProgress({ repoPath }: RepositoryProgressProps) {
       </div>
 
       {status.current_file && status.status === "running" && (
-        <p className="text-xs text-zinc-500 truncate" title={status.current_file}>
+        <p
+          className="text-xs text-zinc-500 truncate"
+          title={status.current_file}
+        >
           Processing: {status.current_file}
         </p>
       )}
 
-      {error && (
-        <p className="text-xs text-red-400 mt-2">{error}</p>
-      )}
+      {error && <p className="text-xs text-red-400 mt-2">{error}</p>}
     </div>
   );
 }

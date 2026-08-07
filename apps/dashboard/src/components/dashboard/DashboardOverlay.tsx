@@ -3,11 +3,13 @@
 import StatsCard from "./StatsCard";
 import { File, Box, Braces, Link, RefreshCw, Trash2 } from "lucide-react";
 import { useGetStatsQuery, aiekpApi } from "@/store/api/aiekpApi";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "@/store";
 
 export function DashboardOverlay() {
   const { data, isLoading: loading, refetch } = useGetStatsQuery();
   const dispatch = useDispatch();
+  const token = useSelector((state: RootState) => state.auth.token);
 
   const handleRefresh = () => {
     refetch();
@@ -15,13 +17,18 @@ export function DashboardOverlay() {
   };
 
   const handleClearGraph = async () => {
-    if (!confirm("Are you sure you want to clear the entire Knowledge Graph? This action cannot be undone.")) return;
+    if (
+      !confirm(
+        "Are you sure you want to clear the entire Knowledge Graph? This action cannot be undone.",
+      )
+    )
+      return;
     try {
       await fetch("http://127.0.0.1:8000/graph/", {
         method: "DELETE",
         headers: {
-          "x-api-key": "aiekp-dev-key"
-        }
+          Authorization: `Bearer ${token}`,
+        },
       });
       handleRefresh();
     } catch (err) {
@@ -77,16 +84,32 @@ export function DashboardOverlay() {
             <Link size={16} /> Complexity Hotspots
           </h3>
           <ul className="space-y-3">
-            {data.hotspots.map((hotspot: { id: string, label: string, impact_score: number, connections: number }, index: number) => (
-              <li key={`${hotspot.id}-${index}`} className="flex justify-between items-center text-sm">
-                <span className="text-zinc-300 truncate w-40" title={hotspot.label}>
-                  {hotspot.label}
-                </span>
-                <span className="text-zinc-500 text-xs px-2 py-1 bg-zinc-800 rounded">
-                  {hotspot.connections} conn
-                </span>
-              </li>
-            ))}
+            {data.hotspots.map(
+              (
+                hotspot: {
+                  id: string;
+                  label: string;
+                  impact_score: number;
+                  connections: number;
+                },
+                index: number,
+              ) => (
+                <li
+                  key={`${hotspot.id}-${index}`}
+                  className="flex justify-between items-center text-sm"
+                >
+                  <span
+                    className="text-zinc-300 truncate w-40"
+                    title={hotspot.label}
+                  >
+                    {hotspot.label}
+                  </span>
+                  <span className="text-zinc-500 text-xs px-2 py-1 bg-zinc-800 rounded">
+                    {hotspot.connections} conn
+                  </span>
+                </li>
+              ),
+            )}
           </ul>
         </div>
       )}
